@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focus Cam: your phone, now a dashcam</title>
+<script>document.documentElement.classList.add("js")</script>
 <meta name="description" content="Focus Cam turns your phone into a smart dashcam: loop recording, automatic crash detection, GPS speed overlay and an on-device plate reader. Free on the App Store. Android coming soon.">
 <meta name="theme-color" content="#07090d">
 <meta property="og:title" content="Focus Cam: your witness on the road">
@@ -56,6 +57,7 @@ p{margin:0}
 #scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;touch-action:pan-y}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,var(--night) 0%,rgba(7,9,13,.82) 32%,rgba(7,9,13,0) 62%),linear-gradient(0deg,var(--night) 0%,rgba(7,9,13,0) 26%)}
 .hero.nogl{background:radial-gradient(80% 60% at 70% 60%,#1b2433,var(--night))}
+.hero>.wrap{width:100%}
 .hcopy{padding-block:120px 80px;max-width:620px}
 .hero h1{font-size:clamp(40px,7vw,86px);font-weight:800}
 .hero h1 em{font-style:normal;color:var(--amber)}
@@ -98,7 +100,7 @@ section{padding:clamp(80px,10vw,140px) 0}
 .scr{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:#000}
 .scr canvas{width:100%;height:100%;display:block}
 .island{position:absolute;top:10px;left:50%;width:34%;height:26px;margin-left:-17%;background:#000;border-radius:20px;z-index:3}
-.lockflag{position:absolute;top:50px;left:50%;transform:translate(-50%,-20px);opacity:0;z-index:4;background:var(--rec);color:#fff;font:700 13px var(--mono);padding:7px 12px;border-radius:9px;display:flex;gap:6px;align-items:center;transition:.35s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+.lockflag{position:absolute;top:96px;left:50%;transform:translate(-50%,-20px);opacity:0;z-index:4;background:var(--rec);color:#fff;font:700 13px var(--mono);padding:7px 12px;border-radius:9px;display:flex;gap:6px;align-items:center;transition:.35s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
 .lockflag.on{opacity:1;transform:translate(-50%,0)}
 .lockflag svg{width:14px;height:14px}
 .sos{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;background:rgba(20,24,32,.94);backdrop-filter:blur(10px);border:1px solid #2c3442;border-radius:24px;padding:16px;transform:translateY(120%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -227,11 +229,11 @@ footer a{text-decoration:none}footer a:hover{color:var(--fog)}
 .disc{margin-top:26px;font-size:13.5px;max-width:80ch}
 
 /* reveal */
-.rv{opacity:0;translate:0 34px;transition:opacity .9s cubic-bezier(.2,.7,.2,1),translate .9s cubic-bezier(.2,.7,.2,1)}
-.rv.in{opacity:1;translate:0 0}
+.js .rv{opacity:0;translate:0 34px;transition:opacity .9s cubic-bezier(.2,.7,.2,1),translate .9s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;translate:0 0}
 .rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
 .progress{position:fixed;left:0;top:0;height:3px;background:var(--amber);z-index:70;width:0}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;translate:0 0}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .rv{opacity:1;translate:0 0}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
