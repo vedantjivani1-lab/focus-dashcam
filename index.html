@@ -2,488 +2,239 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Focus Dashcam</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Cam: your iPhone, now a dashcam</title>
+<meta name="description" content="Focus Cam turns your iPhone into a smart dashcam: loop recording, automatic crash detection, GPS speed overlay and an on-device plate reader. Free on the App Store. Android coming soon.">
+<meta name="theme-color" content="#07090d">
+<meta property="og:title" content="Focus Cam: your witness on the road">
+<meta property="og:description" content="Turn your iPhone into a smart dashcam. Free on the App Store.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%2307090d'/%3E%3Cpath d='M8 19 Q24 7 40 19 Q24 31 8 19Z' fill='none' stroke='%23ffb800' stroke-width='3'/%3E%3Ccircle cx='24' cy='21' r='4.5' fill='%23ffb800'/%3E%3Cpath d='M14 44 L21.5 31 M34 44 L26.5 31' stroke='%23ffb800' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Teko:wght@500;600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Tiro+Devanagari+Hindi&display=swap">
+<style>
+:root{
+  --night:#07090d; --night2:#0d1118; --night3:#141a24; --line:#222b38;
+  --fog:#eef1f5; --mute:#8b96a6; --amber:#ffb800; --amber2:#ffd25e; --rec:#ff3b30; --ok:#34d399;
+  --disp:"Unbounded",system-ui,sans-serif; --body:"Manrope",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --max:1200px; --g:clamp(18px,4vw,48px);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--night);color:var(--fog);font:17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(30px,4.6vw,56px);font-weight:700}
+h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:var(--max);margin:auto;padding-inline:var(--g)}
+.tag{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--mono);color:var(--amber);margin-bottom:18px}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rec);box-shadow:0 0 12px var(--rec);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.lead{color:var(--mute);font-size:clamp(17px,1.6vw,20px);max-width:56ch;margin-top:18px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
+
+/* nav */
+#nav{position:fixed;inset:0 0 auto;z-index:60;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+#nav.solid{background:color-mix(in srgb,var(--night) 82%,transparent);backdrop-filter:blur(14px);border-color:var(--line)}
+.nv{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 17px var(--disp)}
+.brand svg{width:34px;height:34px;color:var(--amber)}
+.links{display:flex;gap:28px;align-items:center}
+.links a{text-decoration:none;color:var(--mute);font-size:15px;font-weight:600;transition:color .2s}
+.links a:hover{color:var(--fog)}
+@media(max-width:860px){.links a.hide{display:none}}
+.badge{display:inline-block;line-height:0;transition:transform .25s}
+.badge:hover{transform:translateY(-2px) scale(1.02)}
+.badge img{height:46px;width:auto}
+.nv .badge img{height:38px}
+@media(max-width:520px){.nv .badge{display:none}}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:grid;align-items:center;overflow:hidden;isolation:isolate}
+#scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;touch-action:pan-y}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,var(--night) 0%,rgba(7,9,13,.82) 32%,rgba(7,9,13,0) 62%),linear-gradient(0deg,var(--night) 0%,rgba(7,9,13,0) 26%)}
+.hero.nogl{background:radial-gradient(80% 60% at 70% 60%,#1b2433,var(--night))}
+.hcopy{padding-block:120px 80px;max-width:620px}
+.hero h1{font-size:clamp(40px,7vw,86px);font-weight:800}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.hero .lead{color:#c4ccd7}
+.cta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:34px}
+.soon{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--mute);background:rgba(13,17,24,.6)}
+.soon b{color:var(--fog);font-weight:600}
+.hint{margin-top:30px;font:500 12.5px var(--mono);color:var(--mute);display:flex;gap:10px;align-items:center}
+.hint i{display:inline-block;width:22px;height:34px;border:1.5px solid var(--mute);border-radius:12px;position:relative}
+.hint i::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--amber);animation:sc 1.8s infinite}
+@keyframes sc{60%{transform:translateY(9px);opacity:0}}
+@media(max-width:860px){.hero{align-items:end}.hero::after{background:linear-gradient(0deg,var(--night) 8%,rgba(7,9,13,.75) 46%,rgba(7,9,13,0) 78%)}.hcopy{padding-block:52vh 56px}}
+
+/* motto */
+.motto{padding:clamp(70px,10vw,130px) 0;text-align:center;position:relative;overflow:hidden}
+.motto .big{font:800 clamp(46px,11vw,150px)/.92 var(--disp);letter-spacing:-.04em}
+.motto .big span{display:block}
+.motto .big span:last-child{-webkit-text-stroke:2px var(--amber);color:transparent}
+.motto .hi{font:400 clamp(24px,3vw,38px) "Tiro Devanagari Hindi",serif;color:var(--amber);margin-top:26px}
+.motto .sub{color:var(--mute);margin-top:8px}
+.motto blockquote{max-width:46ch;margin:34px auto 0;font-size:clamp(18px,2vw,22px);color:#c4ccd7}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-top:54px}
+.stats>div{background:var(--night2);padding:30px 26px}
+.stats b{display:block;font:800 clamp(32px,4.4vw,52px) var(--disp);color:var(--amber);letter-spacing:-.03em}
+.stats span{color:var(--mute);font-size:15px}
+.src{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:700px){.stats{grid-template-columns:1fr}}
+
+section{padding:clamp(80px,10vw,140px) 0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,80px);align-items:center}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+
+/* crash demo */
+.demo{background:linear-gradient(180deg,var(--night),var(--night2))}
+.phone{position:relative;width:min(320px,82vw);aspect-ratio:9/19;margin:auto;border-radius:46px;padding:12px;background:linear-gradient(145deg,#2b3340,#0b0e13);box-shadow:0 40px 80px -30px #000,inset 0 0 0 1.5px #3a4352}
+.phone.shake{animation:shake .55s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translate(-2px,1px) rotate(-1deg)}20%,80%{transform:translate(5px,-3px) rotate(2deg)}30%,50%,70%{transform:translate(-9px,4px) rotate(-3deg)}40%,60%{transform:translate(9px,-4px) rotate(3deg)}}
+.scr{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:#000}
+.scr canvas{width:100%;height:100%;display:block}
+.island{position:absolute;top:10px;left:50%;width:34%;height:26px;margin-left:-17%;background:#000;border-radius:20px;z-index:3}
+.lockflag{position:absolute;top:50px;left:50%;transform:translate(-50%,-20px);opacity:0;z-index:4;background:var(--rec);color:#fff;font:700 13px var(--mono);padding:7px 12px;border-radius:9px;display:flex;gap:6px;align-items:center;transition:.35s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+.lockflag.on{opacity:1;transform:translate(-50%,0)}
+.lockflag svg{width:14px;height:14px}
+.sos{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;background:rgba(20,24,32,.94);backdrop-filter:blur(10px);border:1px solid #2c3442;border-radius:24px;padding:16px;transform:translateY(120%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.sos.on{transform:none}
+.sos small{font:600 11px var(--mono);color:var(--mute)}
+.sos p{font-size:13.5px;margin:8px 0 12px;color:#dfe5ec;line-height:1.45}
+.sos .row{display:flex;gap:8px}
+.sos button{flex:1;border:0;border-radius:12px;padding:10px;font:700 14px var(--body);cursor:pointer;min-height:44px}
+.sos .send{background:var(--ok);color:#03130b}.sos .cancel{background:#262e3b;color:var(--fog)}
+.gpanel{background:var(--night3);border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:30px}
+.ghead{display:flex;justify-content:space-between;gap:10px;font:600 12.5px var(--mono);color:var(--mute);margin-bottom:10px}
+.ghead .st{color:var(--ok);text-align:right}.ghead .st.hit{color:var(--rec)}
+#gcan{width:100%;height:150px;display:block}
+.gnums{display:flex;gap:26px;margin-top:12px;font:500 13px var(--mono);color:var(--mute)}
+.gnums b{display:block;font:700 22px var(--mono);color:var(--fog)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:14px;border:0;cursor:pointer;font:700 16px var(--body);background:var(--amber);color:#1a1300;transition:transform .2s,box-shadow .2s;box-shadow:0 10px 30px -10px rgba(255,184,0,.6)}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--fog);border:1px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.6;cursor:default;transform:none}
+.btn[hidden]{display:none}
+.steps{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:start;color:#c4ccd7}
+.steps li span{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--night3);border:1px solid var(--line);font:700 14px var(--mono);color:var(--amber)}
+.steps li b{color:var(--fog)}
+
+/* features */
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:56px;perspective:1200px}
+@media(max-width:960px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.fgrid{grid-template-columns:1fr}}
+.card{position:relative;background:linear-gradient(160deg,var(--night3),var(--night2));border:1px solid var(--line);border-radius:24px;padding:28px;transform-style:preserve-3d;transition:transform .25s ease-out,border-color .3s,opacity .9s,translate .9s;overflow:hidden}
+.card:hover{border-color:#3a4658}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,184,0,.12),transparent 45%);pointer-events:none;opacity:0;transition:opacity .3s}
+.card:hover::before{opacity:1}
+.card .ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:rgba(255,184,0,.1);color:var(--amber);margin-bottom:22px;transform:translateZ(40px)}
+.card .ic svg{width:26px;height:26px}
+.card h3{transform:translateZ(30px)}
+.card p{color:var(--mute);font-size:15.5px;margin-top:10px;transform:translateZ(20px)}
+.card.wide{grid-column:span 2}
+@media(max-width:620px){.card.wide{grid-column:auto}}
+
+/* plate reader */
+.plate-demo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;align-items:center;margin-top:22px}
+@media(max-width:700px){.plate-demo{grid-template-columns:1fr}}
+.car{position:relative;height:160px;border-radius:18px;background:linear-gradient(180deg,#1b2230,#10151d);overflow:hidden;border:1px solid var(--line)}
+.car .body{position:absolute;left:50%;bottom:16px;width:220px;height:90px;margin-left:-110px;border-radius:26px 26px 14px 14px;background:linear-gradient(180deg,#3b4658,#262e3b)}
+.car .glass{position:absolute;left:30px;right:30px;top:-34px;height:40px;border-radius:18px 18px 4px 4px;background:linear-gradient(180deg,#5a6b85,#2b3443)}
+.car .tl,.car .tr{position:absolute;top:22px;width:34px;height:12px;border-radius:4px;background:var(--rec);box-shadow:0 0 16px var(--rec)}
+.car .tl{left:12px}.car .tr{right:12px}
+.car .num{position:absolute;left:50%;top:44px;transform:translateX(-50%);background:#f4f4ef;color:#111;font:700 15px var(--mono);padding:4px 10px;border-radius:5px;letter-spacing:.06em;white-space:nowrap}
+.car .scan{position:absolute;left:50%;top:38px;width:160px;height:36px;margin-left:-80px;border:2px solid var(--amber);border-radius:6px;opacity:0}
+.car .scan::after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--amber);box-shadow:0 0 10px var(--amber);top:0}
+.car.go .scan{opacity:1}.car.go .scan::after{animation:scanline 1.1s ease-in-out 2}
+@keyframes scanline{50%{top:calc(100% - 2px)}}
+.readout{font:500 13px var(--mono);color:var(--mute);background:var(--night);border:1px solid var(--line);border-radius:14px;padding:16px}
+.readout b{display:block;font:700 22px var(--mono);color:var(--fog);min-height:32px;letter-spacing:.04em;margin-top:6px}
+.conf{height:6px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}
+.conf i{display:block;height:100%;width:0;background:var(--ok);transition:width .8s}
+
+/* loop */
+.loopwrap{display:grid;place-items:center;position:relative}
+#loop{width:min(420px,86vw);aspect-ratio:1}
+.loopctl{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--night3);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{border:0;background:transparent;color:var(--mute);font:700 14px var(--mono);padding:10px 14px;border-radius:9px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--amber);color:#1a1300}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* privacy */
+.priv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:50px}
+@media(max-width:960px){.priv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.priv{grid-template-columns:1fr}}
+.pv{border-top:2px solid var(--amber);padding-top:20px}
+.pv h3{font-size:18px}.pv p{color:var(--mute);font-size:15px;margin-top:8px}
+
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:50px}
+@media(max-width:760px){.plans{grid-template-columns:1fr}}
+.plan{border:1px solid var(--line);border-radius:26px;padding:32px;background:var(--night2)}
+.plan.pro{background:linear-gradient(160deg,#1f1a08,#0d1118 60%);border-color:#5a4410}
+.plan .nm{font:700 14px var(--mono);color:var(--mute)}
+.plan.pro .nm{color:var(--amber)}
+.plan .pr{font:800 40px var(--disp);margin:10px 0 4px;letter-spacing:-.03em}
+.plan .pn{color:var(--mute);font-size:15px}
+.plan ul{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:12px}
+.plan li{display:grid;grid-template-columns:22px 1fr;gap:10px;color:#d3d9e2;font-size:15.5px}
+.plan li::before{content:"";width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%2303130b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.plan.pro li::before{background-color:var(--amber)}
+
+/* setup */
+.kit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:50px}
+@media(max-width:860px){.kit{grid-template-columns:1fr}}
+.kit>div{background:var(--night2);border:1px solid var(--line);border-radius:22px;padding:26px}
+.kit small{font:700 12.5px var(--mono);color:var(--amber)}
+.kit h3{margin:10px 0 8px}.kit p{color:var(--mute);font-size:15.5px}
+.tips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.tips span{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;color:#c4ccd7}
+
+/* marquee */
+.mq{overflow:hidden;border-block:1px solid var(--line);padding:22px 0;background:var(--night2)}
+.mq div{display:flex;gap:48px;width:max-content;animation:mq 34s linear infinite;font:700 clamp(18px,2.4vw,28px) var(--disp);color:#3a4555;white-space:nowrap}
+.mq div span:nth-child(odd){color:var(--fog)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* faq */
+.faq{max-width:860px;margin:50px auto 0}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font-weight:700;font-size:18px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:500 26px/1 var(--mono);color:var(--amber);transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--mute);padding-bottom:22px;max-width:70ch}
+
+/* final */
+.final{text-align:center;position:relative;overflow:hidden;isolation:isolate}
+.final h2{font-size:clamp(36px,6vw,76px)}
+.final .cta{justify-content:center}
+.road{position:absolute;inset:auto 0 0;height:50%;z-index:-1;background:linear-gradient(180deg,transparent,#0b0f15);-webkit-mask:linear-gradient(0deg,#000,transparent);mask:linear-gradient(0deg,#000,transparent);perspective:300px}
+.road::before{content:"";position:absolute;left:50%;bottom:-20px;width:12px;height:130%;margin-left:-6px;background:repeating-linear-gradient(0deg,var(--amber) 0 40px,transparent 40px 80px);animation:lane 1s linear infinite;transform:rotateX(62deg);transform-origin:bottom}
+@keyframes lane{to{background-position:0 80px}}
+
+footer{border-top:1px solid var(--line);padding:46px 0 60px;color:var(--mute);font-size:14.5px}
+.fg{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:center}
+.fl{display:flex;gap:22px;flex-wrap:wrap}
+footer a{text-decoration:none}footer a:hover{color:var(--fog)}
+.disc{margin-top:26px;font-size:13.5px;max-width:80ch}
+
+/* reveal */
+.rv{opacity:0;translate:0 34px;transition:opacity .9s cubic-bezier(.2,.7,.2,1),translate .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;translate:0 0}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
+.progress{position:fixed;left:0;top:0;height:3px;background:var(--amber);z-index:70;width:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;translate:0 0}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-<style>
-  /* Single, deliberate night-drive theme: the page is a viewfinder. */
-  :root{
-    color-scheme: dark;
-    --asphalt:#0E1114;
-    --asphalt-2:#161A1F;
-    --asphalt-3:#1E232A;
-    --line:#2B323B;
-    --fog:#E8EBEE;
-    --mute:#8D96A1;
-    --amber:#F5B81E;      /* road-marking yellow */
-    --amber-ink:#1A1405;
-    --rec:#FF3B30;        /* semantic: recording / impact */
-    --ok:#3DD68C;
-    --display:"Big Shoulders Display", "Arial Narrow", Impact, sans-serif; /* tall upright headings */
-    --stencil:"Big Shoulders Display", "Arial Narrow", Impact, sans-serif; /* big words */
-    --deva:"Teko", "Big Shoulders Display", sans-serif; /* Devanagari to match */
-    --gauge:"Big Shoulders Display", "Arial Narrow", Impact, sans-serif;  /* instrument numbers */
-    --body:"Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --mono:"Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
-    --g: clamp(16px, 4vw, 48px);
-    --max: 1240px;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--asphalt);color:var(--fog);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-  a{color:inherit}
-  :focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
-  .wrap{max-width:var(--max);margin-inline:auto;padding-inline:var(--g)}
-  .mono{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
-  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:flex;align-items:center;gap:10px}
-  .eyebrow::before{content:"";width:18px;height:2px;background:currentColor}
-  h1,h2,h3{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:0;margin:0;text-wrap:balance}
-  h2{font-size:clamp(48px,6.4vw,96px)}
-  h2 .hl{color:var(--amber)}
-  p{margin:0}
-
-  /* ---------- Nav ---------- */
-  .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--asphalt) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-  .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
-  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:900;font-size:26px;letter-spacing:.01em;text-transform:uppercase}
-  .brand svg{width:30px;height:30px;color:var(--amber)}
-  .nav-links{display:flex;gap:28px;align-items:center}
-  .nav-links a{text-decoration:none;font-size:14px;color:var(--mute);transition:color .2s}
-  .nav-links a:hover{color:var(--fog)}
-  .btn{display:inline-flex;align-items:center;gap:10px;font:600 15px/1 var(--body);text-decoration:none;border:0;cursor:pointer;border-radius:999px;padding:14px 22px;transition:transform .2s, background .2s}
-  .btn-amber{background:var(--amber);color:var(--amber-ink)}
-  .btn-amber:hover{transform:translateY(-2px)}
-  .btn-ghost{background:transparent;color:var(--fog);box-shadow:inset 0 0 0 1px var(--line)}
-  .btn-ghost:hover{box-shadow:inset 0 0 0 1px var(--mute)}
-  .nav .btn{padding:10px 16px;font-size:14px}
-  .nav-links a.btn{color:var(--amber-ink)}
-  @media (max-width:760px){.nav-links a:not(.btn){display:none}}
-
-  /* ---------- Hero ---------- */
-  .hero{position:relative;height:clamp(560px,86vh,800px);overflow:hidden}
-  .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,17,20,.15) 0%,rgba(14,17,20,0) 40%,rgba(14,17,20,.85) 100%);pointer-events:none}
-  .hud{position:absolute;inset:clamp(14px,3vw,32px);z-index:2;pointer-events:none;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:#fff}
-  .hud .corner{position:absolute;width:26px;height:26px;border:2px solid rgba(255,255,255,.75)}
-  .hud .tl{top:0;left:0;border-right:0;border-bottom:0}.hud .tr{top:0;right:0;border-left:0;border-bottom:0}
-  .hud .bl{bottom:0;left:0;border-right:0;border-top:0}.hud .br{bottom:0;right:0;border-left:0;border-top:0}
-  .hud .top{position:absolute;top:10px;left:40px;right:40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  .rec{display:inline-flex;align-items:center;gap:8px}
-  .rec i{width:9px;height:9px;border-radius:50%;background:var(--rec);box-shadow:0 0 10px var(--rec);animation:blink 1.2s steps(2,start) infinite}
-  @keyframes blink{to{visibility:hidden}}
-  .hero-copy{position:absolute;z-index:3;left:0;right:0;bottom:clamp(28px,6vh,64px)}
-  .hero-title{font-family:var(--stencil);font-style:normal;font-stretch:normal;font-variation-settings:normal;font-weight:900;font-size:clamp(96px,24vw,360px);line-height:.78;letter-spacing:.01em;color:var(--fog);margin-left:-.04em}
-  .hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-top:18px}
-  .hero-row p{max-width:34ch;font-size:clamp(17px,1.6vw,20px);color:#D3D8DD}
-  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
-  .speed{position:absolute;right:40px;top:44px;text-align:right}
-  .speed b{display:block;font-family:var(--gauge);font-weight:800;font-size:clamp(44px,6vw,72px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:0}
-  @media (max-width:640px){.speed{top:40px;right:30px}.speed b{font-size:44px}.hud .top{left:30px;right:30px;flex-direction:column;gap:6px}.hud .gps{display:none}}
-
-  /* ---------- Manifesto ---------- */
-  .manifesto{padding-block:clamp(80px,12vw,160px)}
-  .manifesto .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:clamp(24px,5vw,80px);align-items:start}
-  .manifesto .mark{width:clamp(80px,10vw,140px);color:var(--amber)}
-  .motto{font:900 clamp(84px,15vw,230px)/.82 var(--stencil);font-style:normal;font-stretch:normal;font-variation-settings:normal;letter-spacing:.01em;text-transform:uppercase;margin:0 0 32px}
-  .motto span{display:block;width:max-content}
-  .motto{white-space:nowrap}
-  .manifesto .wrap > div{min-width:0}
-  .motto .w{color:transparent;-webkit-text-stroke:2px var(--fog)}
-  .motto .e{color:var(--amber)}
-  .manifesto blockquote{margin:0;font-family:var(--body);font-weight:500;font-size:clamp(22px,2.3vw,32px);line-height:1.25;letter-spacing:-.015em;max-width:30ch;color:var(--mute);text-wrap:balance}
-  .manifesto blockquote strong{color:var(--fog);font-weight:600}
-  .manifesto blockquote em{font-style:normal;color:var(--amber);font-weight:600}
-  .sig{margin-top:28px;display:flex;gap:14px;align-items:center;color:var(--mute)}
-  .sig::before{content:"";width:40px;height:1px;background:var(--line)}
-  @media (max-width:700px){.manifesto .wrap{grid-template-columns:1fr}}
-
-  /* ---------- Drive log (horizontal) ---------- */
-  .drivelog{position:relative;border-top:1px solid var(--line)}
-  .drivelog .sticky{padding-block:clamp(56px,8vw,96px);display:flex;flex-direction:column;justify-content:center;gap:clamp(24px,4vh,48px)}
-  .drivelog.pinned .sticky{position:sticky;top:calc(60px + env(safe-area-inset-top,0px));height:calc(100vh - 60px);height:calc(100dvh - 60px);overflow:hidden;padding-block:28px 24px}
-  .drivelog h2{font-size:clamp(46px,5.6vw,84px)}
-  .drivelog.pinned .clip{width:clamp(270px,min(30vw,52vh),440px)}
-  .drivelog-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
-  .drivelog-head p{max-width:38ch;color:var(--mute)}
-  .track{display:flex;gap:clamp(16px,2vw,28px);padding-inline:var(--g);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
-  .track::-webkit-scrollbar{display:none}
-  .drivelog.pinned .track{overflow:visible;width:max-content;will-change:transform}
-  .clip{flex:0 0 auto;width:clamp(270px,32vw,440px);scroll-snap-align:start;display:flex;flex-direction:column;gap:14px}
-  .clip:nth-child(even){margin-top:clamp(0px,4vh,48px)}
-  .clip .frame{position:relative;aspect-ratio:4/3;max-width:100%;border-radius:6px;overflow:hidden;background:var(--asphalt-2)}
-  .clip canvas{width:100%;height:100%;display:block}
-  .clip .stamp{position:absolute;left:10px;bottom:8px;right:10px;display:flex;justify-content:space-between;font:500 11px/1 var(--mono);color:#fff;text-shadow:0 1px 2px #000}
-  .clip .tag{position:absolute;top:10px;left:10px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-radius:3px;background:rgba(0,0,0,.55);color:#fff}
-  .clip .tag.alert{background:var(--rec)}
-  .clip .tag.lock{background:var(--amber);color:var(--amber-ink)}
-  .clip .plate{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);border:2px solid var(--amber);padding:3px 6px;font:500 11px/1 var(--mono);color:var(--amber);background:rgba(0,0,0,.5);white-space:nowrap}
-  .clip .where{font:12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-  .clip h3{font-size:clamp(26px,2.3vw,34px);line-height:1}
-  .clip p{color:#BAC1C9;font-size:15px;max-width:40ch}
-  .progress{height:2px;background:var(--line);margin-inline:var(--g);position:relative;display:none}
-  .drivelog.pinned .progress{display:block}
-  .progress i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--amber)}
-
-  /* ---------- Split: on the road / after the drive ---------- */
-  .split{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .split a{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:48px;min-height:clamp(360px,48vw,560px);padding:clamp(24px,4vw,56px);text-decoration:none;overflow:hidden;isolation:isolate}
-  .split a + a{border-left:1px solid var(--line)}
-  .split a::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--amber);transform:translateY(101%);transition:transform .55s cubic-bezier(.7,0,.2,1)}
-  .split a:hover::before,.split a:focus-visible::before{transform:none}
-  .split a:hover,.split a:focus-visible{color:var(--amber-ink)}
-  .split a:hover p,.split a:focus-visible p,.split a:hover .mono,.split a:focus-visible .mono{color:var(--amber-ink)}
-  .split h2{font-size:clamp(56px,7.4vw,112px);transition:transform .55s cubic-bezier(.7,0,.2,1)}
-  .split a:hover h2{transform:translateX(12px)}
-  .split p{max-width:32ch;color:var(--mute);font-size:17px}
-  .split p b{color:inherit;font-weight:600}
-  .split .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
-  .split .arrow{font-family:var(--gauge);font-weight:800;font-size:44px;line-height:1}
-  @media (max-width:760px){.split{grid-template-columns:1fr}.split a + a{border-left:0;border-top:1px solid var(--line)}}
-
-  /* ---------- Modes gallery (hover reveal) ---------- */
-  .modes{padding-block:clamp(80px,11vw,150px)}
-  .modes-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:clamp(32px,5vw,64px)}
-  .modes-head p{color:var(--mute);max-width:42ch}
-  @media (max-width:760px){.modes-head{grid-template-columns:1fr}}
-  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,20px)}
-  @media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:460px){.grid{grid-template-columns:1fr}}
-  .mode{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:12px}
-  .mode .frame{position:relative;aspect-ratio:3/4;max-width:100%;border-radius:6px;overflow:hidden;background:var(--asphalt-2)}
-  .mode canvas{width:100%;height:100%;display:block;transition:transform .7s cubic-bezier(.2,.7,.2,1), filter .5s}
-  .mode .overlay{position:absolute;inset:12px;font:500 11px/1.3 var(--mono);letter-spacing:.05em;color:#fff;opacity:0;transition:opacity .35s;pointer-events:none;text-shadow:0 1px 2px #000}
-  .mode .overlay .corner{position:absolute;width:16px;height:16px;border:2px solid var(--amber)}
-  .mode .overlay .tl{top:0;left:0;border-right:0;border-bottom:0}.mode .overlay .tr{top:0;right:0;border-left:0;border-bottom:0}
-  .mode .overlay .bl{bottom:0;left:0;border-right:0;border-top:0}.mode .overlay .br{bottom:0;right:0;border-left:0;border-top:0}
-  .mode .overlay .t{position:absolute;top:24px;left:6px;right:6px;display:flex;justify-content:space-between}
-  .mode .overlay .b{position:absolute;bottom:24px;left:6px;right:6px;display:flex;justify-content:space-between;align-items:flex-end}
-  .mode .overlay .kmh{font:800 34px/1 var(--gauge);letter-spacing:0}
-  .mode:hover canvas,.mode:focus-visible canvas,.mode.on canvas{transform:scale(1.06);filter:saturate(1.15) contrast(1.08)}
-  .mode:hover .overlay,.mode:focus-visible .overlay,.mode.on .overlay{opacity:1}
-  .mode .meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-  .mode h3{font-size:28px}
-  .mode .meta span{font:12px var(--mono);color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
-  .hint{margin-top:20px;color:var(--mute)}
-
-  /* ---------- Tap to lock (impact demo) ---------- */
-  .impact{background:var(--asphalt-2);border-block:1px solid var(--line);padding-block:clamp(72px,10vw,130px)}
-  .impact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(32px,5vw,72px);align-items:center}
-  @media (max-width:860px){.impact .wrap{grid-template-columns:1fr}}
-  .impact-copy{display:flex;flex-direction:column;gap:20px}
-  .impact-copy p{color:var(--mute);max-width:42ch}
-  .console{background:var(--asphalt);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  .console-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-  .status{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:999px;background:rgba(61,214,140,.12);color:var(--ok)}
-  .status i{width:7px;height:7px;border-radius:50%;background:currentColor}
-  .status.alert{background:rgba(255,59,48,.14);color:var(--rec)}
-  .gchart{display:block;width:100%;height:220px}
-  .console-foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
-  .readout{display:flex;gap:22px;font:12px var(--mono);color:var(--mute);letter-spacing:.05em;text-transform:uppercase}
-  .readout b{display:block;font:800 28px/1 var(--gauge);color:var(--fog);letter-spacing:0;font-variant-numeric:tabular-nums}
-  .sos{margin:0 16px 16px;padding:16px;border-radius:8px;background:var(--asphalt-3);border:1px solid var(--line)}
-  .sos .mono{color:var(--amber);margin-bottom:8px}
-  .sos p{font-size:15px;color:#D6DBE0}
-  .sos small{display:block;margin-top:10px;color:var(--mute);font-size:13px}
-
-  /* ---------- Marquee ---------- */
-  .marquee{overflow:hidden;border-bottom:1px solid var(--line);padding-block:26px;white-space:nowrap}
-  .marquee-inner{display:inline-flex;gap:48px;animation:slide 38s linear infinite;font-family:var(--display);font-weight:800;letter-spacing:.01em;text-transform:uppercase;font-size:clamp(30px,3.6vw,48px);color:var(--mute)}
-  .marquee-inner span{display:inline-flex;align-items:center;gap:48px}
-  .marquee-inner span::after{content:"";width:14px;height:14px;background:var(--amber);transform:rotate(45deg)}
-  @keyframes slide{to{transform:translateX(-50%)}}
-
-  /* ---------- Pricing ---------- */
-  .pricing{padding-block:clamp(80px,11vw,150px)}
-  .pricing .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
-  @media (max-width:860px){.pricing .wrap{grid-template-columns:1fr}}
-  .price-card{border:1px solid var(--line);border-radius:10px;padding:clamp(24px,3vw,40px);background:linear-gradient(160deg,var(--asphalt-2),var(--asphalt))}
-  .price{display:flex;align-items:baseline;gap:8px;margin-block:10px 4px}
-  .price b{font:900 clamp(96px,12vw,160px)/.85 var(--stencil);color:var(--amber)}
-  .price .rupee{font:800 .5em/1 var(--display);vertical-align:.7em;margin-right:.06em;color:var(--amber)}
-  .price > span{font:500 16px var(--mono);color:var(--mute)}
-  .price .permonth{font:500 13px var(--mono);color:var(--mute);margin-left:4px}
-  .price-card ul{list-style:none;padding:0;margin:28px 0;display:grid;gap:12px}
-  .price-card li{display:flex;gap:12px;align-items:baseline;color:#D3D8DD}
-  .price-card li::before{content:"";flex:0 0 8px;height:8px;margin-top:2px;background:var(--amber);transform:rotate(45deg)}
-  .fine{color:var(--mute);font-size:14px;margin-top:14px}
-  .stores{display:flex;gap:12px;flex-wrap:wrap}
-  .store{display:inline-flex;flex-direction:column;gap:2px;padding:10px 18px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line)}
-  .store small{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-  .store b{font-weight:600}
-
-  /* ---------- Footer ---------- */
-  footer{padding-block:clamp(56px,8vw,100px) 36px;overflow:hidden}
-  .footer-big{font:900 14vw/.84 var(--stencil);letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;margin-bottom:48px;max-width:100%}
-  .footer-big span{display:block;width:max-content;color:var(--asphalt-3);-webkit-text-stroke:1px var(--line);transition:color .5s}
-  .footer-big i{font-style:normal;color:var(--amber);-webkit-text-stroke:0}
-  .footer-big:hover span{color:var(--amber);-webkit-text-stroke:0}
-  .footer-tag{font:500 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:-28px 0 40px}
-  .footer-row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;color:var(--mute);font-size:14px}
-  .footer-row nav{display:flex;gap:22px;flex-wrap:wrap}
-  .footer-row nav a{text-decoration:none}
-  .footer-row nav a:hover{color:var(--fog)}
-
-  /* ---------- Sakshi line ---------- */
-  .sakshi{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;margin:-8px 0 36px}
-  .sakshi b{font:600 clamp(44px,6.4vw,96px)/.9 var(--deva);color:var(--fog);letter-spacing:.01em}
-  .sakshi b i{font-style:normal;color:var(--amber)}
-  .sakshi small{color:var(--mute)}
-
-  /* ---------- Vision ---------- */
-  .vision{border-top:1px solid var(--line);padding-block:clamp(80px,11vw,150px);background:var(--asphalt-2)}
-  .vision-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
-  .vision-head p{color:#C9CFD6;font-size:clamp(17px,1.5vw,19px);max-width:46ch}
-  .vision-head p + p{margin-top:14px}
-  @media (max-width:860px){.vision-head{grid-template-columns:1fr}}
-  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin-block:clamp(40px,6vw,72px) 12px}
-  .stat{padding:clamp(20px,3vw,36px) clamp(12px,2vw,24px) clamp(20px,3vw,32px) 0}
-  .stat + .stat{border-left:1px solid var(--line);padding-left:clamp(16px,2.4vw,32px)}
-  .stat b{display:block;font:900 clamp(52px,6.2vw,92px)/.85 var(--gauge);color:var(--fog);font-variant-numeric:tabular-nums}
-  .stat:last-child b{color:var(--amber)}
-  .stat span{display:block;margin-top:10px;color:var(--mute);font-size:15px;max-width:22ch}
-  @media (max-width:640px){.stats{grid-template-columns:1fr}.stat + .stat{border-left:0;border-top:1px solid var(--line);padding-left:0}}
-  .source{color:var(--mute)}
-  .source a{color:var(--mute)}
-  .pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,20px);margin-top:clamp(40px,6vw,72px)}
-  @media (max-width:860px){.pillars{grid-template-columns:1fr}}
-  .pillar{border:1px solid var(--line);border-radius:10px;padding:clamp(22px,2.6vw,32px);background:var(--asphalt);display:flex;flex-direction:column;gap:14px}
-  .pillar .num{font:800 15px var(--mono);color:var(--amber);letter-spacing:.1em}
-  .pillar h3{font-size:clamp(32px,3vw,42px)}
-  .pillar p{color:#BAC1C9;font-size:15.5px}
-  .aim{margin-top:clamp(56px,8vw,104px);display:flex;flex-direction:column;gap:20px}
-  .aim-text{color:#C9CFD6;font-size:clamp(17px,1.5vw,19px);max-width:58ch}
-  .mission{margin:0;font:900 clamp(40px,5.6vw,84px)/.92 var(--display);text-transform:uppercase;max-width:18ch;text-wrap:balance}
-  .mission span{color:var(--amber)}
-
-  /* ---------- Privacy ---------- */
-  .privacy{padding-block:clamp(80px,11vw,150px)}
-  .privacy-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:clamp(32px,5vw,64px)}
-  .privacy-head p{color:var(--mute);max-width:42ch}
-  @media (max-width:760px){.privacy-head{grid-template-columns:1fr}}
-  .ptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
-  @media (max-width:900px){.ptiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:520px){.ptiles{grid-template-columns:1fr}}
-  .ptile{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:clamp(22px,2.6vw,34px);display:flex;flex-direction:column;gap:12px;min-height:220px;transition:background .3s}
-  .ptile:hover{background:var(--asphalt-2)}
-  .ptile svg{width:28px;height:28px;color:var(--amber)}
-  .ptile h3{font-size:clamp(28px,2.4vw,34px)}
-  .ptile p{color:#BAC1C9;font-size:15px}
-
-  /* ---------- Waitlist ---------- */
-  .waitlist{border:1px solid var(--amber);border-radius:10px;padding:clamp(20px,2.4vw,28px);display:flex;flex-direction:column;gap:14px;background:rgba(245,184,30,.06)}
-  .waitlist h3{font-size:clamp(34px,3.2vw,46px)}
-  .waitlist p{color:#C9CFD6;max-width:44ch}
-  .waitlist small{color:var(--mute);font-size:13px}
-
-  /* ---------- FAQ ---------- */
-  .faq{border-top:1px solid var(--line);padding-block:clamp(80px,11vw,150px)}
-  .faq .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(32px,6vw,96px);align-items:start}
-  @media (max-width:860px){.faq .wrap{grid-template-columns:1fr}}
-  .faq-head{display:flex;flex-direction:column;gap:20px}
-  .faq-head p{color:var(--mute);max-width:34ch}
-  .qa{border-top:1px solid var(--line)}
-  .qa:last-child{border-bottom:1px solid var(--line)}
-  .qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font:800 clamp(24px,2.2vw,32px)/1.05 var(--display);text-transform:uppercase}
-  .qa summary::-webkit-details-marker{display:none}
-  .qa summary::after{content:"+";font:500 28px/1 var(--mono);color:var(--amber);transition:transform .3s;flex:0 0 auto}
-  .qa[open] summary::after{transform:rotate(45deg)}
-  .qa summary:hover{color:var(--amber)}
-  .qa div{padding:0 0 24px;color:#BAC1C9;max-width:62ch}
-  .qa div p + p{margin-top:10px}
-
-  /* ---------- Legal ---------- */
-  .legal{border-top:1px solid var(--line);padding-block:clamp(56px,8vw,96px);background:var(--asphalt-2)}
-  .legal .wrap{display:grid;gap:14px}
-  .doc{border:1px solid var(--line);border-radius:10px;background:var(--asphalt);scroll-margin-top:80px}
-  .doc > summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px clamp(18px,2.4vw,30px);font:900 clamp(30px,3vw,42px)/1 var(--display);text-transform:uppercase}
-  .doc > summary::-webkit-details-marker{display:none}
-  .doc > summary span{font:12px var(--mono);letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
-  .doc > summary:hover{color:var(--amber)}
-  .doc-body{padding:0 clamp(18px,2.4vw,30px) 30px;color:#BAC1C9;font-size:15px;max-width:78ch}
-  .doc-body h4{font:600 17px var(--body);color:var(--fog);margin:26px 0 6px}
-  .doc-body p + p{margin-top:8px}
-  .doc-body b{color:var(--fog);font-weight:600}
-  .footer-note{margin-top:28px;color:var(--mute);font-size:13px;max-width:80ch}
-
-  /* ---------- Setup kit ---------- */
-  .kit{border-top:1px solid var(--line);background:var(--asphalt-2);padding-block:clamp(80px,11vw,150px)}
-  .kit-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end;margin-bottom:clamp(36px,5vw,64px)}
-  .kit-head p{color:#C9CFD6;font-size:clamp(17px,1.5vw,19px);max-width:44ch}
-  @media (max-width:860px){.kit-head{grid-template-columns:1fr}}
-  .kit-grid{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:clamp(12px,1.6vw,20px)}
-  @media (max-width:900px){.kit-grid{grid-template-columns:1fr}}
-  .kit-item{border:1px solid var(--line);border-radius:10px;background:var(--asphalt);padding:clamp(22px,2.6vw,32px);display:flex;flex-direction:column;gap:14px}
-  .kit-item svg{width:34px;height:34px;color:var(--amber)}
-  .kit-item .num{font:500 12px var(--mono);letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
-  .kit-item h3{font-size:clamp(32px,3vw,44px)}
-  .kit-item p{color:#BAC1C9;font-size:15.5px}
-  .kit-item.key{border-color:var(--amber);background:rgba(245,184,30,.06)}
-  .kit-item.key .num{color:var(--amber)}
-  .kit-item ul{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:10px}
-  .kit-item li{display:flex;gap:12px;align-items:baseline;color:#D3D8DD;font-size:15px}
-  .kit-item li::before{content:"";flex:0 0 7px;height:7px;background:var(--amber);transform:rotate(45deg)}
-  .kit-tips{margin-top:clamp(20px,3vw,32px);display:flex;flex-wrap:wrap;gap:10px}
-  .kit-tips span{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fog);padding:9px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line)}
-
-  /* ---------- Cinematic layer ---------- */
-  .grain{position:fixed;inset:-50%;width:200%;height:200%;z-index:90;pointer-events:none;opacity:.055;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    animation:grain .9s steps(6) infinite}
-  @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
-
-  /* headlight that follows the pointer across the hero */
-  .headlight{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s;
-    background:radial-gradient(420px 260px at var(--hx,50%) var(--hy,60%),rgba(255,236,190,.16),rgba(255,236,190,.05) 45%,transparent 70%);mix-blend-mode:screen}
-  .hero:hover .headlight{opacity:1}
-  .hero-copy .wrap{text-shadow:0 2px 24px rgba(0,0,0,.45)}
-
-  /* letter-by-letter rise on load */
-  .hero-title{display:flex;overflow:hidden;padding-block:.06em .02em}
-  .hero-title .l{display:inline-block;animation:rise 1.1s cubic-bezier(.16,.84,.24,1) both;animation-delay:calc(var(--i) * 75ms + 120ms)}
-  .hero-title .dot{color:var(--amber)}
-  @keyframes rise{from{transform:translateY(108%) skewY(6deg)}}
-  .hero-row{animation:fadeup .9s .7s cubic-bezier(.2,.8,.2,1) both}
-  @keyframes fadeup{from{transform:translateY(18px);opacity:.001}}
-
-  /* painted lane divider */
-  .lane{height:6px;background:repeating-linear-gradient(90deg,var(--amber) 0 56px,transparent 56px 112px);opacity:.9;
-    animation:lane 1.1s linear infinite;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-  @keyframes lane{to{background-position:-112px 0}}
-
-  /* motto drift */
-  .manifesto{overflow:hidden}
-  .motto span{will-change:transform;transition:transform .1s linear}
-
-  /* tilt + glass sheen on footage frames */
-  .clip .frame,.mode .frame{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s;transform-style:preserve-3d}
-  .clip .frame::after,.mode .frame::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;
-    background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 55%)}
-  .clip .frame:hover,.mode:hover .frame{box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(245,184,30,.35)}
-  .clip .frame:hover::after,.mode:hover .frame::after{opacity:1}
-  .clip .frame canvas{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-  .clip .frame:hover canvas{transform:scale(1.05)}
-
-  /* glowing buttons */
-  .btn-amber{box-shadow:0 0 0 rgba(245,184,30,0);transition:transform .2s, box-shadow .3s}
-  .btn-amber:hover{box-shadow:0 10px 34px -6px rgba(245,184,30,.55)}
-
-  /* cards lift toward you */
-  .pillar,.kit-item,.ptile{transition:transform .4s cubic-bezier(.2,.7,.2,1), border-color .4s, background .3s, box-shadow .4s}
-  .pillar:hover,.kit-item:hover{transform:translateY(-4px);border-color:rgba(245,184,30,.45);box-shadow:0 24px 50px -24px rgba(0,0,0,.8)}
-
-  /* impact section reacts */
-  .impact{position:relative;transition:background-color .4s}
-  .impact::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;
-    background:radial-gradient(60% 70% at 70% 50%,rgba(255,59,48,.14),transparent 70%)}
-  .impact.hit::before{opacity:1}
-  .console.shake{animation:shake .45s cubic-bezier(.36,.07,.19,.97)}
-  @keyframes shake{10%,90%{transform:translate(-1px,1px)}20%,80%{transform:translate(3px,-2px)}30%,50%,70%{transform:translate(-6px,2px) rotate(-.4deg)}40%,60%{transform:translate(6px,-1px) rotate(.4deg)}}
-
-  /* price card: a tail-light trail circling the border */
-  @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
-  .pricing{position:relative;overflow:hidden}
-  .pricing::before{content:"";position:absolute;right:-10%;top:10%;width:60%;height:80%;pointer-events:none;
-    background:radial-gradient(closest-side,rgba(245,184,30,.13),transparent);filter:blur(10px)}
-  .price-card{position:relative;border:1px solid transparent !important;
-    background:linear-gradient(160deg,var(--asphalt-2),var(--asphalt)) padding-box,
-      conic-gradient(from var(--ang),var(--line) 0 62%,rgba(245,184,30,.2) 72%,var(--amber) 80%,var(--line) 86%) border-box !important;
-    animation:trail 6s linear infinite}
-  @keyframes trail{to{--ang:360deg}}
-
-  /* footer glow */
-  .footer-big span{transition:color .5s, text-shadow .5s}
-  .footer-big:hover span{text-shadow:0 0 60px rgba(245,184,30,.35)}
-
-  /* ---------- Scroll reveal + touch feedback (mobile-friendly motion) ---------- */
-  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.16,.84,.24,1),transform .7s cubic-bezier(.16,.84,.24,1)}
-  .reveal.in{opacity:1;transform:none}
-  .pillar,.kit-item,.ptile,.clip .frame,.btn{transition:transform .18s cubic-bezier(.16,.84,.24,1),box-shadow .18s cubic-bezier(.16,.84,.24,1)}
-  .pillar:active,.kit-item:active,.ptile:active,.price-card:active{transform:scale(.97)}
-  .clip .frame:active{transform:scale(.96)}
-  .btn:active{transform:scale(.94)}
-  @keyframes pulseGlow{0%,100%{box-shadow:0 10px 34px -6px rgba(245,184,30,.45)}50%{box-shadow:0 10px 46px -2px rgba(245,184,30,.85)}}
-  .btn-amber.pulse{animation:pulseGlow 2.4s ease-in-out infinite}
-  @keyframes floatIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-  .ptile svg{animation:floatIcon 3.6s ease-in-out infinite}
-  .ptile:nth-child(2n) svg{animation-delay:.6s}
-  .ptile:nth-child(3n) svg{animation-delay:1.2s}
-
-  /* 1. Top scroll-progress bar */
-  #scrollBar{position:fixed;top:0;left:0;height:3px;width:0%;background:var(--amber);z-index:60;box-shadow:0 0 12px rgba(245,184,30,.7);transition:width .08s linear}
-
-  /* 2. Nav gets blur + shadow after scrolling */
-  header.nav{transition:background .3s ease,box-shadow .3s ease,backdrop-filter .3s ease}
-  header.nav.scrolled{background:rgba(14,17,20,.86);backdrop-filter:blur(10px);box-shadow:0 8px 30px -12px rgba(0,0,0,.6)}
-
-  /* 3. Eyebrow tags slide in */
-  .eyebrow{opacity:0;transform:translateX(-18px);transition:opacity .6s ease,transform .6s ease}
-  .eyebrow.in{opacity:1;transform:none}
-
-  /* 5. Section divider draw-in */
-  .vision,.drivelog,.faq,.kit,.privacy{position:relative}
-  .vision::before,.drivelog::before,.faq::before,.kit::before,.privacy::before{content:"";position:absolute;top:-1px;left:0;height:2px;width:0;background:var(--amber);transition:width 1.1s cubic-bezier(.16,.84,.24,1);z-index:1}
-  .vision.line-in::before,.drivelog.line-in::before,.faq.line-in::before,.kit.line-in::before,.privacy.line-in::before{width:100%}
-
-  /* 6. Button shine sweep */
-  .btn-amber{position:relative;overflow:hidden}
-  .btn-amber::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(115deg,transparent,rgba(255,255,255,.5),transparent);animation:shine 3.4s ease-in-out infinite;pointer-events:none}
-  @keyframes shine{0%{left:-60%}35%,100%{left:130%}}
-
-  /* 7. FAQ chevron rotate */
-  .qa summary,.doc>summary{position:relative}
-  .qa summary::after{content:"+";position:absolute;right:0;top:0;font-size:22px;color:var(--amber);transition:transform .3s ease}
-  .qa[open] summary::after{transform:rotate(45deg)}
-
-  /* 8. Price card breathing glow */
-  @keyframes breathe{0%,100%{box-shadow:0 0 0 1px var(--amber),0 20px 50px -30px rgba(245,184,30,.25)}50%{box-shadow:0 0 0 1px var(--amber),0 26px 70px -20px rgba(245,184,30,.55)}}
-  .price-card{animation:breathe 4.5s ease-in-out infinite}
-
-  /* 9. Privacy tile pop-in with slight rotate */
-  .ptile.reveal{transform:translateY(26px) scale(.92) rotate(-2deg)}
-  .ptile.reveal.in{transform:none}
-
-  /* 10. HUD corner brackets pulse */
-  @keyframes cornerPulse{0%,100%{opacity:.55}50%{opacity:1}}
-  .hud .corner{animation:cornerPulse 2.8s ease-in-out infinite}
-
-  /* 11. REC dot radar ping */
-  .rec{position:relative}
-  .rec i{position:relative}
-  .rec i::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--rec);animation:ping 1.8s cubic-bezier(0,.6,.4,1) infinite}
-  @keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
-
-  /* 12. Footer letters rise-in */
-  .footer-big .fl{display:inline-block;opacity:0;transform:translateY(.5em);transition:opacity .6s cubic-bezier(.16,.84,.24,1),transform .6s cubic-bezier(.16,.84,.24,1)}
-  .footer-big.in .fl{opacity:1;transform:none}
-
-  /* 13. Waitlist box breathing border glow */
-  @keyframes waitlistGlow{0%,100%{box-shadow:0 0 0 1px var(--amber)}50%{box-shadow:0 0 26px 2px rgba(245,184,30,.4),0 0 0 1px var(--amber)}}
-  .waitlist{animation:waitlistGlow 3.2s ease-in-out infinite}
-
-  /* 14. Mode grid pop-in */
-  .mode.reveal{transform:translateY(20px) scale(.9)}
-  .mode.reveal.in{transform:none}
-
-  /* 15. Nav link underline sweep */
-  .nav-links a:not(.btn){position:relative}
-  .nav-links a:not(.btn)::after{content:"";position:absolute;left:0;bottom:-4px;width:100%;height:1.5px;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
-  .nav-links a:not(.btn):hover::after,.nav-links a:not(.btn):active::after,.nav-links a:not(.btn):focus-visible::after{transform:scaleX(1)}
-
-  @media (prefers-reduced-motion: reduce){
-    .reveal{opacity:1!important;transform:none!important;transition:none!important}
-    .btn-amber.pulse,.ptile svg,.btn-amber::after,.price-card,.rec i::after,.waitlist,.hud .corner{animation:none!important}
-    .eyebrow,.footer-big .fl{opacity:1!important;transform:none!important}
-    .vision::before,.drivelog::before,.faq::before,.kit::before,.privacy::before{transition:none!important;width:100%!important}
-    html{scroll-behavior:auto}
-    .marquee-inner,.rec i,.grain,.lane,.hero-title .l,.hero-row,.price-card{animation:none}
-    *{transition:none!important}
-  }
-</style>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="mark" viewBox="0 0 48 48">
     <path d="M4 17 Q24 1 44 17 Q24 33 4 17Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
@@ -492,824 +243,550 @@
     <path d="M24 35 V38 M24 42 V46" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
   </symbol>
 </svg>
+<div class="progress" id="prog"></div>
 
-<div class="grain" aria-hidden="true"></div>
-<header class="nav">
+<nav id="nav"><div class="wrap nv">
+  <a class="brand" href="#top" aria-label="Focus Cam home"><svg aria-hidden="true"><use href="#mark"/></svg>Focus Cam</a>
+  <div class="links">
+    <a class="hide" href="#crash">Crash demo</a>
+    <a class="hide" href="#features">Features</a>
+    <a class="hide" href="#plans">Free &amp; Premium</a>
+    <a class="hide" href="#faq">FAQ</a>
+    <a class="badge" href="https://apps.apple.com/in/app/focus-cam/id6826114033" target="_blank" rel="noopener" aria-label="Download Focus Cam on the App Store"><img src="https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a>
+  </div>
+</div></nav>
+
+<header class="hero" id="top">
+  <canvas id="scene" aria-label="A 3D iPhone mounted as a dashcam on a night road. Drag to turn it."></canvas>
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Focus home"><svg aria-hidden="true"><use href="#mark"/></svg>Focus</a>
-    <nav class="nav-links" aria-label="Main">
-      <a href="#why">Why Focus</a>
-      <a href="#drive-log">How it works</a>
-      <a href="#privacy">Privacy</a>
-      <a href="#setup">Setup</a>
-      <a href="#faq">FAQ</a>
-      <a href="#pricing">Pricing</a>
-      <a class="btn btn-amber" href="#waitlist">Join the waitlist</a>
-    </nav>
+    <div class="hcopy">
+      <div class="tag">REC · now on the App Store</div>
+      <h1>Your witness on the road. <em>Your evidence after.</em></h1>
+      <p class="lead">Focus Cam turns the iPhone already on your dashboard into a smart dashcam. It records in a loop, locks the clip when it senses a crash, and burns your speed and GPS into every frame.</p>
+      <div class="cta">
+        <a class="badge" href="https://apps.apple.com/in/app/focus-cam/id6826114033" target="_blank" rel="noopener" aria-label="Download Focus Cam on the App Store"><img src="https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a>
+        <span class="soon"><b>Android</b> coming soon</span>
+      </div>
+      <div class="hint"><i></i>Drag the phone · scroll to drive</div>
+    </div>
   </div>
 </header>
 
-<main id="top">
-  <!-- HERO -->
-  <section class="hero" aria-label="Focus dashcam">
-    <canvas id="heroCanvas" aria-hidden="true"></canvas>
-    <div class="headlight" id="headlight" aria-hidden="true"></div>
-    <div class="hud" aria-hidden="true">
-      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-      <div class="top">
-        <span class="rec"><i></i>REC <span id="recTime">00:00:00</span></span>
-        <span class="gps">21.1702° N &nbsp;72.8311° E</span>
-        <span id="clock">--</span>
-      </div>
-      <div class="speed"><b id="kmh">52</b>KM/H</div>
+<section class="motto" id="why">
+  <div class="wrap">
+    <div class="big rv"><span>Witness.</span><span>Evidence.</span></div>
+    <div class="hi rv d1">साक्षी · प्रमाण</div>
+    <div class="sub rv d1">Sakshi · Pramana: witness and proof</div>
+    <blockquote class="rv d2">After a crash, it often comes down to your word against theirs. Hardware dashcams cost thousands and need fitting. Almost every driver already carries a phone, so Focus Cam makes that phone the witness.</blockquote>
+    <div class="stats rv d3">
+      <div><b data-count="513563">0</b><span>road accidents in India in 2025</span></div>
+      <div><b data-count="183382">0</b><span>people killed on Indian roads that year</span></div>
+      <div><b data-count="21">0</b><span>deaths every hour, on average</span></div>
     </div>
-    <div class="hero-copy">
-      <div class="wrap">
-        <h1 class="hero-title" aria-label="Focus"><span class="l" style="--i:0" aria-hidden="true">F</span><span class="l" style="--i:1" aria-hidden="true">o</span><span class="l" style="--i:2" aria-hidden="true">c</span><span class="l" style="--i:3" aria-hidden="true">u</span><span class="l" style="--i:4" aria-hidden="true">s</span><span class="l dot" style="--i:5" aria-hidden="true">.</span></h1>
-        <div class="hero-row">
-          <p><b style="color:var(--amber)">Your witness on the road. Your evidence after.</b><br>The dashcam that lives in your phone.</p>
-          <div class="hero-ctas">
-            <a class="btn btn-amber" href="#waitlist">Join the waitlist</a>
-            <a class="btn btn-ghost" href="#drive-log">See how it works</a>
+    <p class="src">Source: <a href="https://telanganatoday.com/india-saw-5-13-lakh-road-accidents-in-2025-with-21-deaths-every-hour-nitin-gadkari-tells-parliament" target="_blank" rel="noopener">MoRTH figures given to the Lok Sabha, July 2026</a></p>
+  </div>
+</section>
+
+<div class="mq" aria-hidden="true"><div>
+  <span>Loop recording</span><span>Crash detection</span><span>Speed + GPS overlay</span><span>On-device plate reader</span><span>SOS message</span><span>Drive sessions</span><span>No audio, ever</span><span>Witness. Evidence.</span>
+  <span>Loop recording</span><span>Crash detection</span><span>Speed + GPS overlay</span><span>On-device plate reader</span><span>SOS message</span><span>Drive sessions</span><span>No audio, ever</span><span>Witness. Evidence.</span>
+</div></div>
+
+<section class="demo" id="crash">
+  <div class="wrap split">
+    <div>
+      <div class="tag">Try it</div>
+      <h2 class="rv">Feel the jolt.</h2>
+      <p class="lead rv d1">Focus Cam watches your iPhone's motion sensors the whole time it records. Simulate an impact and see what happens in the app.</p>
+      <ol class="steps rv d2">
+        <li><span>01</span><div><b>The spike is detected.</b> A sudden jump in g-force crosses the threshold.</div></li>
+        <li><span>02</span><div><b>The clip is locked.</b> The loop can't record over it, so the moment is kept.</div></li>
+        <li><span>03</span><div><b>A message is ready.</b> A text with your location is prepared for your emergency contact. You review it and tap Send. The app never sends on its own.</div></li>
+      </ol>
+      <div class="cta rv d3"><button class="btn" id="hit" type="button">Simulate an impact</button><button class="btn ghost" id="reset" type="button" hidden>Reset</button></div>
+      <div class="gpanel rv d3">
+        <div class="ghead"><span>G-FORCE · LIVE</span><span class="st" id="gst">RECORDING</span></div>
+        <canvas id="gcan" aria-label="Live g-force graph with a lock threshold"></canvas>
+        <div class="gnums"><div><b id="gnow">1.00</b>g now</div><div><b id="gpk">1.00</b>peak</div><div><b id="glk">0</b>locked clips</div></div>
+      </div>
+    </div>
+    <div class="rv d1">
+      <div class="phone" id="dphone">
+        <div class="scr">
+          <div class="island"></div>
+          <canvas id="hud" aria-label="Focus Cam recording screen"></canvas>
+          <div class="lockflag" id="lockflag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>CLIP LOCKED</div>
+          <div class="sos" id="sos">
+            <small>EMERGENCY CONTACT · DRAFT</small>
+            <p>I may have been in a crash. My location: 21.1702° N, 72.8311° E. Sent from Focus Cam.</p>
+            <div class="row"><button class="cancel" type="button">Cancel</button><button class="send" type="button">Send</button></div>
           </div>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <div class="lane" aria-hidden="true"></div>
-
-  <!-- MANIFESTO -->
-  <section class="manifesto">
-    <div class="wrap">
-      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><use href="#mark"/></svg>
-      <div>
-        <div class="eyebrow" style="margin-bottom:24px">Our motto</div>
-        <h2 class="motto" id="motto"><span class="w">Witness.</span><span class="e">Evidence.</span></h2>
-        <div class="sakshi"><b lang="sa">साक्षी <i>·</i> प्रमाण</b><small class="mono">Sakshi · Pramana: witness and proof</small></div>
-        <blockquote>
-          On the road, Focus is the <strong>witness</strong> that sees everything. After the drive, it's the <em>evidence</em> no one can argue with.
-        </blockquote>
-        <div class="sig mono">Team Focus · Gen-Z Digital, India</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- VISION -->
-  <section class="vision" id="why" aria-labelledby="why-title">
-    <div class="wrap">
-      <div class="vision-head">
-        <div>
-          <div class="eyebrow" style="margin-bottom:16px">Why we built Focus</div>
-          <h2 id="why-title">Made for<br><span class="hl">Indian roads</span></h2>
-        </div>
-        <div>
-          <p>After a crash in India, what happened often comes down to your word against theirs. Hit-and-runs leave no one to answer. Insurance claims stall without proof. And the crowd that gathers usually sides with whoever shouts loudest.</p>
-          <p>Hardware dashcams cost thousands of rupees and need fitting, so most cars still drive without a witness. Almost every driver already carries a phone. Focus turns that phone into the witness.</p>
+<section id="features">
+  <div class="wrap">
+    <div class="tag">What it does</div>
+    <h2 class="rv">Everything a dashcam does.<br>Nothing you have to fit.</h2>
+    <div class="fgrid">
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></div><h3>Loop recording</h3><p>Records automatically while you drive and overwrites the oldest footage at your storage limit. 720p or 1080p, from 4 GB to 32 GB.</p></div>
+      <div class="card rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Crash detection</h3><p>Uses your iPhone's motion sensors. When a possible crash is detected, the current clip is saved and protected from the loop.</p></div>
+      <div class="card rv d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></div><h3>Speed + GPS overlay</h3><p>Real-time speed and coordinates are shown on screen and written into the recorded video itself.</p></div>
+      <div class="card wide rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h2M10 12h4M16 12h2"/></svg></div><h3>On-device plate reader</h3><p>Optional. Reads number plates from your footage entirely on your iPhone. Nothing is uploaded, and every reading comes with a confidence score.</p>
+        <div class="plate-demo">
+          <div class="car" id="car"><div class="body"><div class="glass"></div><div class="tl"></div><div class="tr"></div><div class="num">GJ 05 AB 1234</div><div class="scan"></div></div></div>
+          <div class="readout">PLATE READ · ON DEVICE<b id="ptxt"></b><div class="conf"><i id="pconf"></i></div><div style="margin-top:8px" id="pcv">confidence: --</div></div>
         </div>
       </div>
-      <div class="stats">
-        <div class="stat"><b>5,13,563</b><span>road accidents in India in 2025</span></div>
-        <div class="stat"><b>1,83,382</b><span>people killed on Indian roads that year</span></div>
-        <div class="stat"><b>21</b><span>deaths every hour, on average</span></div>
-      </div>
-      <p class="source mono">Source: <a href="https://telanganatoday.com/india-saw-5-13-lakh-road-accidents-in-2025-with-21-deaths-every-hour-nitin-gadkari-tells-parliament" target="_blank" rel="noopener">MoRTH figures given to the Lok Sabha, July 2026</a></p>
-      <div class="pillars">
-        <article class="pillar">
-          <span class="num">01 · SAFETY</span>
-          <h3>Help knows where you are</h3>
-          <p>When Focus detects a crash, it locks the clip and gets a text ready for your emergency contact, with your exact location. You check it and send it.</p>
-        </article>
-        <article class="pillar">
-          <span class="num">02 · SECURITY</span>
-          <h3>Proof that stays put</h3>
-          <p>Crash clips are locked so loop recording can't overwrite them. Your footage stays on your phone unless you choose to back it up.</p>
-        </article>
-        <article class="pillar">
-          <span class="num">03 · INSURANCE</span>
-          <h3>Claims with evidence</h3>
-          <p>Every clip carries the time, your speed and GPS location in the video itself. Share the original file with your insurer or the police to back up what you say happened.</p>
-        </article>
-      </div>
-      <div class="aim">
-        <div class="eyebrow">Our aim</div>
-        <p class="mission">A witness in every car in India, <span>for ₹1 a day.</span></p>
-        <p class="aim-text">Every driver in India should have proof of what happened on the road, not just those who can afford a hardware dashcam. When everyone has a record they can trust, disputes get fairer, insurance claims have evidence behind them, and people drive more carefully.</p>
-      </div>
-      <div class="sig mono">Team Focus · GEN - Z DIGITAL PRIVATE LIMITED</div>
-    </div>
-  </section>
-
-  <!-- DRIVE LOG: horizontal scroll -->
-  <section class="drivelog" id="drive-log" aria-label="What Focus does on a drive">
-    <div class="sticky">
-      <div class="wrap drivelog-head">
-        <div>
-          <div class="eyebrow" style="margin-bottom:16px">Drive log</div>
-          <h2>One drive,<br><span class="hl">eight moments</span></h2>
-        </div>
-        <p>Here's what Focus does between leaving the house and parking the car. Keep scrolling to follow the drive.</p>
-      </div>
-      <div class="track" id="track">
-        <article class="clip">
-          <div class="frame"><canvas data-scene="dawn" data-seed="3"></canvas><span class="tag">Loop · 3 min segments</span><div class="stamp"><span>06:12:40</span><span>48 KM/H</span></div></div>
-          <div class="where">NH48 · Surat → Vadodara · 06:12</div>
-          <h3>Always recording, never full</h3>
-          <p>Focus records in short loops and overwrites the oldest footage when it hits your storage limit. Nothing to start, nothing to clear.</p>
-        </article>
-        <article class="clip">
-          <div class="frame"><canvas data-scene="day" data-seed="7"></canvas><span class="plate">GJ 05 ·· ····</span><span class="tag">Plate read · on-device</span><div class="stamp"><span>08:47:03</span><span>31 KM/H</span></div></div>
-          <div class="where">Ring Road · Surat · 08:47</div>
-          <h3>Reads the plate ahead</h3>
-          <p>Focus reads number plates on your phone and never uploads a frame, so you can prove who cut you off.</p>
-        </article>
-        <article class="clip">
-          <div class="frame"><canvas data-scene="dusk" data-seed="11"></canvas><span class="tag">Speed + GPS burned in</span><div class="stamp"><span>21.2049 N 72.8407 E</span><span>64 KM/H</span></div></div>
-          <div class="where">Dumas Road · 18:31</div>
-          <h3>Telemetry you can't argue with</h3>
-          <p>Speed, time and coordinates are written into the video itself, so every exported clip carries its own evidence.</p>
-        </article>
-        <article class="clip">
-          <div class="frame"><canvas data-scene="night" data-seed="19" data-flash="1"></canvas><span class="tag alert">Impact · 2.6 g</span><div class="stamp"><span>21:08:55</span><span>0 KM/H</span></div></div>
-          <div class="where">Athwa Gate · 21:08</div>
-          <h3>Crash? Clip locked.</h3>
-          <p>A sudden spike on the accelerometer locks the clip, so loop recording can never overwrite it.</p>
-        </article>
-        <article class="clip">
-          <div class="frame"><canvas data-scene="night" data-seed="23"></canvas><span class="tag lock">SOS ready</span><div class="stamp"><span>21:09:12</span><span>GPS FIX</span></div></div>
-          <div class="where">Athwa Gate · 21:09</div>
-          <h3>A message, already written</h3>
-          <p>Focus drafts a text to your emergency contact with your exact location. You check it and hit send.</p>
-        </article>
-        <article class="clip">
-          <div class="frame"><canvas data-scene="monsoon" data-seed="29"></canvas><span class="tag">Cloud backup · optional</span><div class="stamp"><span>21:15:00</span><span>UPLOADED</span></div></div>
-          <div class="where">Home · 21:15</div>
-          <h3>Backed up before you're home</h3>
-          <p>Turn on cloud backup and locked crash clips copy themselves off the phone. Leave it off and they stay on the phone.</p>
-        </article>
-        <article class="clip">
-          <div class="frame"><canvas data-scene="tunnel" data-seed="31"></canvas><span class="tag">3 clips · 42 km</span><div class="stamp"><span>DRIVE #118</span><span>1 H 04 M</span></div></div>
-          <div class="where">Clip browser · later</div>
-          <h3>Clips sorted by drive</h3>
-          <p>Footage is grouped into drives, so you look for "Tuesday's commute", not file 0047.mp4.</p>
-        </article>
-        <article class="clip">
-          <div class="frame"><canvas data-scene="ghat" data-seed="37"></canvas><span class="tag">8 GB limit · 1080p</span><div class="stamp"><span>SETTINGS</span><span>ZOOM 1.0×</span></div></div>
-          <div class="where">Settings · anytime</div>
-          <h3>Your phone, your rules</h3>
-          <p>Choose quality, zoom and how much storage Focus is allowed to use. It stays inside that limit.</p>
-        </article>
-      </div>
-      <div class="progress" aria-hidden="true"><i id="prog"></i></div>
-    </div>
-  </section>
-
-  <!-- SPLIT -->
-  <section class="split" aria-label="Features">
-    <a href="#drive-log">
-      <div class="mono" style="color:var(--mute)">While you drive</div>
-      <h2>On the<br>road</h2>
-      <div class="foot"><p>Loop recording, <b>crash detection</b>, a live speed and GPS overlay, and plate reading.</p><span class="arrow" aria-hidden="true">↗</span></div>
-    </a>
-    <a href="#impact">
-      <div class="mono" style="color:var(--mute)">When you're parked</div>
-      <h2>After the<br>drive</h2>
-      <div class="foot"><p>Clips grouped by drive, <b>locked evidence</b>, an SOS message composer and optional cloud backup.</p><span class="arrow" aria-hidden="true">↗</span></div>
-    </a>
-  </section>
-
-  <!-- MODES -->
-  <section class="modes" id="modes">
-    <div class="wrap">
-      <div class="modes-head">
-        <div>
-          <div class="eyebrow" style="margin-bottom:16px">Every hour, every road</div>
-          <h2>What Focus<br>sees</h2>
-        </div>
-        <p>From 6 a.m. highways to monsoon nights, the overlay stays readable. Hover over (or tap) a scene to see what's burned into the clip.</p>
-      </div>
-      <div class="grid" id="modeGrid"></div>
-      <p class="hint mono">Illustrated scenes · the overlay layout matches the app</p>
-    </div>
-  </section>
-
-  <!-- IMPACT DEMO -->
-  <section class="impact" id="impact">
-    <div class="wrap">
-      <div class="impact-copy">
-        <div class="eyebrow">Tap to lock</div>
-        <h2>Feel the<br><span class="hl">jolt</span></h2>
-        <p>Focus watches the accelerometer the whole time you're recording. When the force jumps past the threshold, it locks the footage from before and after the impact and gets your SOS message ready.</p>
-        <p>Try it: simulate an impact and watch the clip lock.</p>
-        <div><button class="btn btn-amber" id="impactBtn" type="button">Simulate an impact</button></div>
-      </div>
-      <div class="console" aria-live="polite">
-        <div class="console-bar"><span>G-force · live</span><span class="status" id="status"><i></i><span id="statusText">Recording</span></span></div>
-        <canvas class="gchart" id="gChart" aria-label="Accelerometer trace with a 2.0 g lock threshold"></canvas>
-        <div class="console-foot">
-          <div class="readout"><div><b id="gNow">1.00</b>G now</div><div><b id="gPeak">1.00</b>Peak</div><div><b id="locked">0</b>Locked</div></div>
-          <span class="mono" style="color:var(--mute)">Lock threshold 2.0 g</span>
-        </div>
-        <div class="sos" id="sos" hidden>
-          <div class="mono">SOS draft · ready for you to send</div>
-          <p id="sosText"></p>
-          <small>Focus never sends this by itself. You review it and choose who gets it.</small>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRIVACY -->
-  <section class="privacy" id="privacy" aria-labelledby="privacy-title">
-    <div class="wrap">
-      <div class="privacy-head">
-        <div>
-          <div class="eyebrow" style="margin-bottom:16px">Where your footage lives</div>
-          <h2 id="privacy-title">Your footage<br><span class="hl">stays yours</span></h2>
-        </div>
-        <p>Evidence is only worth something if you trust where it's kept. Focus keeps your drives on your phone, and nothing leaves it unless you say so.</p>
-      </div>
-      <div class="ptiles">
-        <div class="ptile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><h3>On your phone</h3><p>Clips are saved on your phone by default. We don't get a copy.</p></div>
-        <div class="ptile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 10V5a3 3 0 0 0-5.9-.7"/><path d="M5 11a7 7 0 0 0 11.9 5M19 11a7 7 0 0 1-.4 2.3M12 18v3M3 3l18 18"/></svg><h3>Video only</h3><p>Focus never records audio. Your conversations in the car stay private.</p></div>
-        <div class="ptile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h2M11 12h2M15 12h2"/></svg><h3>Plates read on-device</h3><p>Number plates are read by machine learning running on your phone. No frame is uploaded to read them.</p></div>
-        <div class="ptile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/></svg><h3>Backup is opt-in</h3><p>Cloud backup is off until you turn it on. Even then, only locked crash clips upload.</p></div>
-        <div class="ptile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg><h3>You press send</h3><p>The SOS text is a draft. Focus never messages anyone on its own.</p></div>
-        <div class="ptile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><h3>You're in control</h3><p>Turn off camera, location or motion access anytime in your phone's Settings. Plate reading and backup switch off in the app.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SETUP KIT -->
-  <section class="kit" id="setup" aria-labelledby="setup-title">
-    <div class="wrap">
-      <div class="kit-head">
-        <div>
-          <div class="eyebrow" style="margin-bottom:16px">Before your first drive</div>
-          <h2 id="setup-title">Get a stand.<br><span class="hl">It matters.</span></h2>
-        </div>
-        <p>Focus can only record what your phone can see. A phone lying on the dashboard or sliding around a cup holder records the ceiling, the floor or a blur. A sturdy stand is what turns your phone into a proper dashcam.</p>
-      </div>
-      <div class="kit-grid">
-        <div class="kit-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
-          <span class="num">01 · You have this</span>
-          <h3>Your phone</h3>
-          <p>Any iPhone or Android phone with Focus installed. The camera does the recording, and the motion sensors watch for crashes.</p>
-        </div>
-        <div class="kit-item key">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="14" rx="2"/><path d="M12 16v3M8 22h8M10 19h4"/></svg>
-          <span class="num">02 · Important</span>
-          <h3>A sturdy stand</h3>
-          <p>A windshield or dashboard phone mount with a firm grip. It's the one thing that makes the biggest difference:</p>
-          <ul>
-            <li>Keeps the camera pointed at the road for the whole drive</li>
-            <li>Less shake, so video is steadier and number plates are easier to read</li>
-            <li>Fewer false crash alerts from a phone that wobbles or falls</li>
-            <li>Your hands stay on the wheel, not on the phone</li>
-          </ul>
-        </div>
-        <div class="kit-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5M7 7h10v4a5 5 0 0 1-10 0z"/><path d="M12 16v6"/></svg>
-          <span class="num">03 · Recommended</span>
-          <h3>A car charger</h3>
-          <p>Plug in on longer drives and your phone stays topped up, so Focus keeps recording all the way home.</p>
-        </div>
-      </div>
-      <div class="kit-tips" aria-label="Mounting tips">
-        <span>Mount near the top-centre of the windshield</span>
-        <span>Don't block your view of the road</span>
-        <span>Keep the lens clean and unobstructed</span>
-        <span>Stay out of direct sun, near the AC</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- MARQUEE -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-inner">
-      <span style="color:var(--fog)">Witness</span><span style="color:var(--amber)">Evidence</span><span>Loop recording</span><span>Crash detection</span><span>On-device plate reading</span><span>Speed + GPS overlay</span><span>Drive sessions</span><span>SOS composer</span><span>Cloud backup</span><span>iPhone + Android</span>
-      <span style="color:var(--fog)">Witness</span><span style="color:var(--amber)">Evidence</span><span>Loop recording</span><span>Crash detection</span><span>On-device plate reading</span><span>Speed + GPS overlay</span><span>Drive sessions</span><span>SOS composer</span><span>Cloud backup</span><span>iPhone + Android</span>
+      <div class="card rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><h3>Emergency contact message</h3><p>Set a contact once. After a serious detected crash, a text with your location is prepared. You review it and tap Send.</p></div>
+      <div class="card rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5M16 4v5"/></svg></div><h3>Clips by drive</h3><p>Browse and play back saved clips, grouped into drive sessions. Share a clip or save it to Photos anytime.</p></div>
+      <div class="card rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/></svg></div><h3>Battery-conscious</h3><p>The screen dims automatically on long drives while recording carries on.</p></div>
+      <div class="card rv d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/><path d="M3 3l18 18"/></svg></div><h3>No audio, ever</h3><p>Video only. Your conversations in the car stay private.</p></div>
     </div>
   </div>
+</section>
 
-  <!-- PRICING -->
-  <section class="pricing" id="pricing">
-    <div class="wrap">
-      <div style="display:flex;flex-direction:column;gap:22px">
-        <div class="eyebrow">Pricing</div>
-        <h2>Cheaper than<br><span class="hl">a chai a day</span></h2>
-        <p style="color:var(--mute);max-width:42ch">A hardware dashcam costs thousands and needs mounting and wiring. Focus uses the phone that's already on your dashboard.</p>
-        <div class="waitlist" id="waitlist" style="scroll-margin-top:80px">
-          <div class="eyebrow">Waitlist</div>
-          <h3>Be first on the road</h3>
-          <p>Focus is launching soon on the App Store and Google Play. Join the waitlist and we'll email you the day it's out. Your first month is free.</p>
-          <div><a class="btn btn-amber" href="mailto:genzdigitalprivatelimited@gmail.com?subject=Add%20me%20to%20the%20Focus%20waitlist&amp;body=Hi%20Team%20Focus%2C%0A%0APlease%20email%20me%20when%20Focus%20launches.%0A%0AMy%20phone%3A%20iPhone%20%2F%20Android%20(keep%20one)%0A">Join the waitlist</a></div>
-          <small>Opens your email app with a message ready to send.</small>
+<section id="loopsec" style="background:var(--night2)">
+  <div class="wrap split">
+    <div class="loopwrap rv"><canvas id="loop" aria-label="Loop recording ring: new footage replaces the oldest, locked clips stay"></canvas></div>
+    <div>
+      <div class="tag">Always recording, never full</div>
+      <h2 class="rv">Set it once. Forget it.</h2>
+      <p class="lead rv d1">Focus Cam stays inside the storage limit you choose. New footage replaces the oldest, and locked crash clips are never recorded over. They stay until you delete them.</p>
+      <div class="loopctl rv d2">
+        <div class="seg" role="group" aria-label="Storage limit">
+          <button type="button" data-gb="4" aria-pressed="false">4 GB</button><button type="button" data-gb="8" aria-pressed="true">8 GB</button><button type="button" data-gb="16" aria-pressed="false">16 GB</button><button type="button" data-gb="32" aria-pressed="false">32 GB</button>
         </div>
+        <button class="btn ghost" id="lockone" type="button">Lock a clip</button>
       </div>
-      <div class="price-card">
-        <div class="mono" style="color:var(--mute)">Focus · one plan</div>
-        <div class="price"><b><span class="rupee">₹</span>1</b><span>/ day <small class="permonth">(₹30 / month)</small></span></div>
-        <div class="mono" style="color:var(--ok)">First month free</div>
+      <div class="legend rv d2"><span><i style="background:#5a6980"></i>Older footage</span><span><i style="background:var(--amber)"></i>Recording now</span><span><i style="background:var(--rec)"></i>Locked clip</span></div>
+      <p class="src rv d3">16 GB and 32 GB limits are part of Focus Premium.</p>
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <div class="tag">Privacy by design</div>
+    <h2 class="rv">Your footage stays yours.</h2>
+    <p class="lead rv d1">Evidence is only worth something if you trust where it's kept.</p>
+    <div class="priv">
+      <div class="pv rv"><h3>On your phone</h3><p>Your video stays on your device. We don't get a copy.</p></div>
+      <div class="pv rv d1"><h3>Video only</h3><p>Focus Cam never records audio.</p></div>
+      <div class="pv rv d2"><h3>Plates read on-device</h3><p>No frame is uploaded to read a number plate.</p></div>
+      <div class="pv rv d3"><h3>You press Send</h3><p>The emergency message is a draft. The app never messages anyone on its own.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="plans" style="background:var(--night2)">
+  <div class="wrap">
+    <div class="tag">Pricing</div>
+    <h2 class="rv">Free to drive with.<br>Premium when you want more.</h2>
+    <div class="plans">
+      <div class="plan rv">
+        <div class="nm">FOCUS CAM</div>
+        <div class="pr">Free</div>
+        <div class="pn">Everything you need to record every drive.</div>
         <ul>
-          <li>Unlimited loop recording within your storage limit</li>
-          <li>Crash detection with automatic clip locking</li>
-          <li>Speed, time and GPS burned into every clip</li>
-          <li>On-device number plate reading</li>
-          <li>SOS message composer and optional cloud backup for crash clips</li>
-          <li>Your security, guaranteed</li>
-          <li style="color:var(--mute)">Works best with a phone stand (not included)</li>
+          <li>Loop recording within your storage limit</li>
+          <li>Automatic crash detection with clip locking</li>
+          <li>Speed and GPS burned into every clip</li>
+          <li>On-device number plate reader</li>
+          <li>Emergency contact message</li>
+          <li>Clips grouped into drive sessions</li>
         </ul>
-        <a class="btn btn-amber" href="#waitlist" style="width:100%;justify-content:center">Join the waitlist</a>
-        <p class="fine">You'll need a free account to sign in. After 30 days it's ₹30 a month, about ₹1 a day. Cancel anytime in your App Store or Google Play subscriptions.</p>
+      </div>
+      <div class="plan pro rv d1">
+        <div class="nm">FOCUS PREMIUM</div>
+        <div class="pr">Premium</div>
+        <div class="pn">Optional in-app subscription. See the price in the app.</div>
+        <ul>
+          <li>Everything in Free</li>
+          <li>1080p recording</li>
+          <li>16 GB and 32 GB storage limits</li>
+          <li>Ultra-wide view</li>
+          <li>All speedometer styles</li>
+        </ul>
       </div>
     </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="faq" id="faq" aria-labelledby="faq-title">
-    <div class="wrap">
-      <div class="faq-head">
-        <div class="eyebrow">FAQ</div>
-        <h2 id="faq-title">Before you<br><span class="hl">hit the road</span></h2>
-        <p>The questions people ask before paying ₹1 a day. Something else? Write to <a href="mailto:genzdigitalprivatelimited@gmail.com">genzdigitalprivatelimited@gmail.com</a>.</p>
-      </div>
-      <div>
-        <details class="qa"><summary>Should I keep my phone charging?</summary><div><p>For longer drives, yes. Keeping your phone on a car charger means it stays topped up and Focus records the whole trip, however long the road.</p></div></details>
-        <details class="qa"><summary>Do I need a phone stand?</summary><div><p>Yes, we strongly recommend one. A firm windshield or dashboard mount keeps the camera aimed at the road, gives steadier video and clearer number plates, and avoids false crash alerts from a phone that moves around. Focus works without one, but you'll get much better footage with it.</p></div></details>
-        <details class="qa"><summary>Will my phone heat up?</summary><div><p>Phones get warm when they record for a long time, especially in direct sun on the dashboard. Mount yours where the AC reaches it and out of direct sunlight. If a phone gets too hot, iOS or Android may slow it down or pause the camera to protect it.</p></div></details>
-        <details class="qa"><summary>How much storage does it use?</summary><div><p>Only as much as you allow. You set a storage limit in Settings, and when Focus reaches it, it records over the oldest footage.</p><p>Locked crash clips are never recorded over; they stay until you delete them. Pick 720p to keep more footage, or 1080p for sharper detail.</p></div></details>
-        <details class="qa"><summary>Will the police and my insurer accept the footage?</summary><div><p>Dashcam footage is often used to support insurance claims and police complaints, but whether it is accepted in a particular case is up to the insurer, the police or the court.</p><p>Focus helps by writing the time, speed and GPS location into the video and locking crash clips so they can't be overwritten. Keep the original file and share a copy.</p></div></details>
-        <details class="qa"><summary>iPhone or Android?</summary><div><p>Both. Focus has the same features on iPhone and Android at the same ₹1 a day (₹30 a month). You pay through the App Store or Google Play, depending on your phone.</p></div></details>
-        <details class="qa"><summary>Does Focus record audio?</summary><div><p>No, never. Focus records video only.</p></div></details>
-        <details class="qa"><summary>Will crash detection always catch a real crash?</summary><div><p>No. It works on a motion-sensor threshold and isn't a certified crash detector, so it can miss a real impact or trigger on a pothole. In a real emergency, always call 112 yourself.</p></div></details>
-        <details class="qa"><summary>How do I cancel?</summary><div><p>Anytime, from your subscriptions in the App Store or Google Play. You keep access until the end of the period you've paid for.</p></div></details>
-      </div>
+    <div class="cta rv">
+      <a class="badge" href="https://apps.apple.com/in/app/focus-cam/id6826114033" target="_blank" rel="noopener" aria-label="Download Focus Cam on the App Store"><img src="https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a>
+      <span class="soon"><b>Android</b> coming soon</span>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- LEGAL -->
-  <section class="legal" id="legal" aria-label="Legal">
-    <div class="wrap">
-      <div class="eyebrow" style="margin-bottom:10px">Legal</div>
-      <details class="doc" id="privacy-policy"><summary>Privacy Policy<span>Last updated 21 Sept 2026</span></summary><div class="doc-body"><p>This is the privacy policy for Focus (the "App"), made by GEN - Z DIGITAL PRIVATE LIMITED ("we", "us"), a private limited company incorporated in India. If you use the App you're agreeing to what's written below.</p><h4>1. What info we collect</h4><p><b>Account:</b> an email and password (or equivalent sign-in) to create and manage your account and subscription.</p><p><b>Video:</b> the App records video of the road while it's running (loop recording); older clips are overwritten automatically once you hit your storage limit, except crash clips, which are protected. No audio, ever. Video only.</p><p><b>Location and speed:</b> with your permission we use GPS to show your speed and location on screen, and this data is also burned directly into the video file.</p><p><b>License plates:</b> an optional feature reads plate text using on-device machine learning. This happens on your phone; we don't receive this data unless you separately turn on cloud backup. Every reading comes with a confidence score.</p><p><b>Crash detection:</b> we use your phone's motion sensors to try to detect a crash. This is not a certified crash detector. It's threshold-based, so it can miss a real crash or trigger on something like a pothole.</p><p><b>Emergency contact:</b> if you set one up, we save their name and number on your device to pre-fill a text after a crash is detected. You still have to tap send yourself.</p><p><b>Cloud backup (optional):</b> if turned on, your crash clips upload to your cloud provider. If off, nothing leaves your phone.</p><p><b>Other:</b> basic device info (model, OS version, crash logs) to help us fix bugs.</p><h4>2. What we use it for</h4><p>Making the App work (recording, playback, plate reading, the SOS text, backup if enabled) and fixing bugs. We don't sell your information to anyone.</p><h4>3. Where it's stored</h4><p>Everything stays on your phone unless cloud backup is turned on, in which case crash clips also go to your cloud provider.</p><h4>4. How long we keep it</h4><p>Loop footage is deleted automatically past your storage limit (except protected crash clips). You can delete any clip anytime. Uninstalling the App removes everything stored locally.</p><h4>5. Your choices</h4><p>Turn off Camera, Location or Motion permissions anytime in your phone's Settings. Plate reading and cloud backup can both be switched off in the App's own Settings screen.</p><h4>6. Other companies involved</h4><p>If cloud backup is on, your crash clips are handled by Firebase Storage (a Google product). Their privacy policy applies to that part too.</p><h4>7. Kids</h4><p>Focus isn't meant for kids under 13, and we don't knowingly collect their information.</p><h4>8. Using this responsibly</h4><p>Laws about recording video and reading plates vary by location. It's on you to use the App legally wherever you are. Don't use the plate reader to stalk, harass or spy on anyone.</p><h4>9. Security</h4><p>We try to keep your data safe, but nothing is 100% secure. Keep your phone locked with a passcode too.</p><h4>10. Changes</h4><p>We may update this policy. If we do, the date at the top will change. Continuing to use the App after that means you accept the changes.</p><h4>11. Contact</h4><p>GEN - Z DIGITAL PRIVATE LIMITED: <a href="mailto:genzdigitalprivatelimited@gmail.com">genzdigitalprivatelimited@gmail.com</a></p></div></details>
-      <details class="doc" id="terms"><summary>Terms of Service<span>Last updated 21 Sept 2026</span></summary><div class="doc-body"><p>Read this before you use Focus (the "App"), made by GEN - Z DIGITAL PRIVATE LIMITED, a private limited company incorporated in India. Using the App means you agree to this. If you don't agree, don't use it.</p><h4>1. What the app does</h4><p>Loop video recording, speed/GPS overlay, crash detection, an optional plate reader, an optional emergency contact text, and optional cloud backup for crash clips.</p><h4>2. It's not a certified safety device</h4><p>Focus is NOT a certified safety device or emergency response system. Crash detection works off motion-sensor thresholds, so it can miss a real crash or false-trigger on something like a speed bump. The emergency message needs YOU to tap send. The App cannot and does not send anything on its own. If something is a real emergency, call your emergency number directly.</p><h4>3. License plate reader</h4><p>The plate reader only reads what's actually visible in frame, comes with a confidence score, and doesn't guess characters it can't see clearly. Double-check low-confidence readings yourself before relying on them. You're responsible for using this legally, and you can't use it to stalk, harass or spy on anyone.</p><h4>4. What you're responsible for</h4><p>Using the App legally, including any recording-consent laws where you drive; not letting it distract you while driving; not treating it as a replacement for safe driving, insurance, or calling emergency services; and whatever you record, store or share using the App.</p><h4>5. Permissions</h4><p>Camera and location are required for the App to work; motion access is used for crash detection. Turn any of these off in Settings and that feature stops working.</p><h4>6. Cloud backup</h4><p>If you turn on cloud backup, it's your own cloud account you're connecting. Any costs or terms from that provider are between you and them, not us.</p><h4>7. Who owns what</h4><p>The App itself belongs to GEN - Z DIGITAL PRIVATE LIMITED. We license it to you for personal, non-commercial use. Whatever video or data you record is yours.</p><h4>8. No warranty</h4><p>The App is provided as is, with no warranties and no guarantee that crash detection or plate reading will always be accurate.</p><h4>9. Limitation of liability</h4><p>To the extent the law allows, GEN - Z DIGITAL PRIVATE LIMITED isn't liable for indirect or consequential damages from using the App, including a missed crash detection, a delayed emergency text, or a wrong plate reading.</p><h4>10. Indemnification</h4><p>If you misuse the App (like breaking recording or surveillance laws) and that gets us in trouble, you agree to cover us for that.</p><h4>11. Ending things</h4><p>We can shut down or change the App anytime; you can stop using or delete it anytime too.</p><h4>12. Changes to these terms</h4><p>We may update these terms. If we do, the date at the top changes. Using the App after that means you accepted the new version.</p><h4>13. Governing law</h4><p>These terms are governed by the laws of India. Disputes are subject to the jurisdiction of the courts of India.</p><h4>14. Contact</h4><p>GEN - Z DIGITAL PRIVATE LIMITED: <a href="mailto:genzdigitalprivatelimited@gmail.com">genzdigitalprivatelimited@gmail.com</a></p></div></details>
+<section id="setup">
+  <div class="wrap">
+    <div class="tag">Before your first drive</div>
+    <h2 class="rv">Get a stand. It matters.</h2>
+    <p class="lead rv d1">Focus Cam can only record what your phone can see. A phone sliding around the dashboard records the ceiling. A firm mount turns it into a proper dashcam.</p>
+    <div class="kit">
+      <div class="rv"><small>01 · YOU HAVE THIS</small><h3>Your iPhone</h3><p>With Focus Cam installed. The camera records and the motion sensors watch for crashes. Needs iOS 17.6 or later.</p></div>
+      <div class="rv d1"><small>02 · IMPORTANT</small><h3>A sturdy stand</h3><p>Keeps the camera on the road, gives steadier video and clearer plates, and means fewer false crash alerts from a phone that wobbles.</p></div>
+      <div class="rv d2"><small>03 · RECOMMENDED</small><h3>A car charger</h3><p>Plug in on longer drives so your phone stays topped up and Focus Cam records all the way home.</p></div>
     </div>
-  </section>
-</main>
+    <div class="tips rv d2"><span>Mount near the top-centre of the windshield</span><span>Don't block your view of the road</span><span>Keep the lens clean</span><span>Stay out of direct sun, near the AC</span></div>
+  </div>
+</section>
 
-<div class="lane" aria-hidden="true"></div>
+<section id="faq" style="background:var(--night2)">
+  <div class="wrap">
+    <div class="tag">FAQ</div>
+    <h2 class="rv">Before you hit the road</h2>
+    <div class="faq">
+      <details><summary>Is Focus Cam free?</summary><p>Yes. Focus Cam is free to download and use. Focus Premium is an optional in-app subscription that adds 1080p recording, 16 GB and 32 GB storage limits, an ultra-wide view and all speedometer styles.</p></details>
+      <details><summary>Is it on Android?</summary><p>Not yet. Focus Cam is on the App Store for iPhone now, and the Android version is coming soon.</p></details>
+      <details><summary>Do I need a phone stand?</summary><p>We strongly recommend one. A firm windshield or dashboard mount keeps the camera aimed at the road, gives steadier video and clearer number plates, and avoids false crash alerts.</p></details>
+      <details><summary>How much storage does it use?</summary><p>Only as much as you allow. You set a limit, and when Focus Cam reaches it, it records over the oldest footage. Locked crash clips are never recorded over.</p></details>
+      <details><summary>Will my phone heat up?</summary><p>Phones get warm when they record for a long time, especially in direct sun. Mount yours where the AC reaches it. If a phone gets too hot, iOS may slow it down or pause the camera to protect it.</p></details>
+      <details><summary>Will the police and my insurer accept the footage?</summary><p>Dashcam footage is often used to support insurance claims and police complaints, but whether it's accepted in a particular case is up to the insurer, the police or the court. Focus Cam helps by writing the time, speed and location into the video and locking crash clips. Keep the original file and share a copy.</p></details>
+      <details><summary>Does it record audio?</summary><p>No, never. Focus Cam records video only.</p></details>
+      <details><summary>Will crash detection always catch a real crash?</summary><p>No. It works on motion-sensor thresholds and isn't a certified crash detector, so it can miss a real impact or trigger on a pothole. In an emergency, always call 112 yourself.</p></details>
+      <details><summary>How do I cancel Focus Premium?</summary><p>Anytime, from Subscriptions in your iPhone's Settings or the App Store.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="road" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2 class="rv">Every drive deserves a witness.</h2>
+    <p class="lead rv d1" style="margin-inline:auto">Download Focus Cam free and let your iPhone watch the road.</p>
+    <div class="cta rv d2">
+      <a class="badge" href="https://apps.apple.com/in/app/focus-cam/id6826114033" target="_blank" rel="noopener" aria-label="Download Focus Cam on the App Store"><img src="https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store"></a>
+      <span class="soon"><b>Android</b> coming soon</span>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
-    <div class="footer-big" id="footerBig"><span>Eyes on the road<i>.</i></span></div>
-    <div class="footer-row">
-      <div>© 2026 GEN - Z DIGITAL PRIVATE LIMITED · India</div>
-      <nav aria-label="Footer">
-        <a href="#why">Why Focus</a>
-        <a href="#faq">FAQ</a>
-        <a href="#privacy-policy">Privacy Policy</a>
-        <a href="#terms">Terms of Service</a>
-        <a href="mailto:genzdigitalprivatelimited@gmail.com">Contact</a>
-      </nav>
+    <div class="fg">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Focus Cam</a>
+      <div class="fl">
+        <a href="https://genzdigitalpl.site/privacy">Privacy Policy</a>
+        <a href="https://genzdigitalpl.site/terms">Terms of Service</a>
+        <a href="https://genzdigitalpl.site/support">Support</a>
+        <a href="https://genzdigitalpl.site">Gen-Z Digital</a>
+        <a href="mailto:genzdigitalprivatelimited@gmail.com">genzdigitalprivatelimited@gmail.com</a>
+      </div>
     </div>
-    <p class="footer-note">Focus is not a certified safety device. Crash detection can miss real crashes or trigger falsely. In an emergency, always call 112.</p>
+    <p class="disc">Focus Cam is not a certified safety device or emergency service. Crash detection can miss real crashes or trigger by mistake. In an emergency, call 112. Do not operate your phone while driving.</p>
+    <p class="disc">© 2026 GEN-Z DIGITAL PRIVATE LIMITED · Surat, India. Apple, the Apple logo, iPhone and App Store are trademarks of Apple Inc.</p>
   </div>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-(() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
 
-  /* ---------- seeded random ---------- */
-  function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 
-  /* ---------- scene palettes ---------- */
-  const PAL = {
-    night:  {sky:['#03050a','#0a1220','#18233a'], hill:'#070a10', ground:'#06080b', road:'#14171c', edge:'rgba(230,230,230,.45)', dash:'rgba(245,184,30,.85)', lamps:true, stars:true, car:true},
-    dusk:   {sky:['#171c3a','#5a3563','#e2764f'], hill:'#1c1420', ground:'#19130f', road:'#28231f', edge:'rgba(240,230,220,.55)', dash:'rgba(245,184,30,.9)', lamps:true, car:true},
-    dawn:   {sky:['#243650','#8ea6c3','#f2c68a'], hill:'#3a4150', ground:'#383a31', road:'#3a3d42', edge:'rgba(245,245,245,.7)', dash:'rgba(245,245,245,.85)', car:false, sun:'#ffd9a0'},
-    day:    {sky:['#5e98d2','#9cc4e6','#dce8f2'], hill:'#6c7f8c', ground:'#5a6848', road:'#484b50', edge:'rgba(255,255,255,.8)', dash:'rgba(255,255,255,.9)', car:true},
-    monsoon:{sky:['#2f3841','#4f5a64','#76818b'], hill:'#3a434a', ground:'#28302c', road:'#252a2f', edge:'rgba(230,235,240,.55)', dash:'rgba(245,184,30,.7)', rain:true, lamps:true, car:true, wet:true},
-    tunnel: {sky:['#140f07','#2b1d0b','#3a270e'], hill:'#120d06', ground:'#1a140b', road:'#1c1a17', edge:'rgba(255,200,120,.5)', dash:'rgba(255,200,120,.8)', lamps:true, tunnel:true, car:true},
-    ghat:   {sky:['#7aa6c9','#b6cfdf','#e6eef2'], hill:'#4f6b52', ground:'#3f5a3c', road:'#4a4c50', edge:'rgba(255,255,255,.75)', dash:'rgba(245,184,30,.9)', hills:true, car:false},
-  };
-
-  function drawScene(canvas, key, t = 0, opts = {}){
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)){ canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr); }
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    const p = PAL[key] || PAL.night;
-    const R = rng(opts.seed || 1);
-    const hy = h * (opts.horizon || 0.5);
-    const vx = w * 0.5;
-
-    // sky
-    let g = ctx.createLinearGradient(0,0,0,hy);
-    p.sky.forEach((c,i)=>g.addColorStop(i/(p.sky.length-1),c));
-    ctx.fillStyle = g; ctx.fillRect(0,0,w,hy+1);
-
-    if (p.stars){ ctx.fillStyle='rgba(255,255,255,.55)'; for(let i=0;i<60;i++){ ctx.fillRect(R()*w, R()*hy*0.8, R()<.2?1.6:1, R()<.2?1.6:1); } }
-    if (p.sun){ const sg = ctx.createRadialGradient(vx+w*.12,hy,0,vx+w*.12,hy,w*.35); sg.addColorStop(0,p.sun); sg.addColorStop(1,'rgba(255,217,160,0)'); ctx.fillStyle=sg; ctx.fillRect(0,0,w,hy); }
-
-    // horizon silhouette
-    ctx.fillStyle = p.hill; ctx.beginPath(); ctx.moveTo(0,hy);
-    const amp = p.hills ? h*0.16 : h*0.035;
-    const ph = R()*6;
-    for (let x=0;x<=w;x+=w/40){ const y = hy - Math.abs(Math.sin(x/w*3.2+ph))*amp - Math.sin(x/w*9+ph)*amp*0.25 - (p.hills?amp*0.2:0); ctx.lineTo(x, y); }
-    ctx.lineTo(w,hy); ctx.closePath(); ctx.fill();
-    if (!p.hills && !p.tunnel){ // city blocks on horizon
-      for (let i=0;i<22;i++){ const bx = R()*w, bw = 6+R()*22, bh = 4+R()*h*0.07; ctx.fillStyle=p.hill; ctx.fillRect(bx, hy-bh, bw, bh);
-        if (p.lamps){ ctx.fillStyle='rgba(255,210,140,.5)'; for(let k=0;k<3;k++) ctx.fillRect(bx+2+R()*(bw-4), hy-bh+2+R()*(bh-4), 1.5, 1.5); } }
-    }
-
-    // ground
-    ctx.fillStyle = p.ground; ctx.fillRect(0,hy,w,h-hy);
-
-    // road
-    const half = (y)=> w*0.012 + (w*0.66)*((y-hy)/(h-hy));
-    ctx.fillStyle = p.road; ctx.beginPath();
-    ctx.moveTo(vx-half(hy),hy); ctx.lineTo(vx+half(hy),hy); ctx.lineTo(vx+half(h),h); ctx.lineTo(vx-half(h),h); ctx.closePath(); ctx.fill();
-    if (p.wet){ const wg=ctx.createLinearGradient(0,hy,0,h); wg.addColorStop(0,'rgba(255,190,110,.18)'); wg.addColorStop(1,'rgba(255,190,110,0)'); ctx.fillStyle=wg; ctx.fill(); }
-
-    // tunnel walls
-    if (p.tunnel){
-      ctx.fillStyle='#0e0b07';
-      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(vx-w*.05,hy-h*.08); ctx.lineTo(vx-w*.05,hy); ctx.lineTo(0,h); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(w,0); ctx.lineTo(vx+w*.05,hy-h*.08); ctx.lineTo(vx+w*.05,hy); ctx.lineTo(w,h); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(w,0); ctx.lineTo(vx+w*.05,hy-h*.08); ctx.lineTo(vx-w*.05,hy-h*.08); ctx.closePath(); ctx.fillStyle='#0a0805'; ctx.fill();
-      for (let i=0;i<9;i++){ const d=((i+t*0.6)%9)/9, z=d*d; const y = (hy-h*.08) - (hy-h*.08)*z; const x0 = vx - (w*.05 + (vx-w*.05)*z*0.0);
-        const lx = vx + (0 - vx)*z*0.9, rx = vx + (w - vx)*z*0.9; const ly = (hy-h*.08)*(1-z);
-        const r = 2+z*14; const lg = ctx.createRadialGradient(lx,ly,0,lx,ly,r*3); lg.addColorStop(0,'rgba(255,190,90,.95)'); lg.addColorStop(1,'rgba(255,190,90,0)'); ctx.fillStyle=lg; ctx.fillRect(lx-r*3,ly-r*3,r*6,r*6);
-        const rg = ctx.createRadialGradient(rx,ly,0,rx,ly,r*3); rg.addColorStop(0,'rgba(255,190,90,.95)'); rg.addColorStop(1,'rgba(255,190,90,0)'); ctx.fillStyle=rg; ctx.fillRect(rx-r*3,ly-r*3,r*6,r*6); }
-    }
-
-    // edge lines
-    ctx.strokeStyle = p.edge; ctx.lineWidth = Math.max(1.5, w/400);
-    ctx.beginPath(); ctx.moveTo(vx-half(hy)*0.9,hy); ctx.lineTo(vx-half(h)*0.9,h); ctx.moveTo(vx+half(hy)*0.9,hy); ctx.lineTo(vx+half(h)*0.9,h); ctx.stroke();
-
-    // centre dashes
-    ctx.fillStyle = p.dash;
-    const N = 9;
-    for (let i=0;i<N;i++){
-      const d = ((i + t) % N) / N; const d2 = Math.min(d + 0.05, 1.05);
-      const y1 = hy + (h-hy)*d*d, y2 = hy + (h-hy)*d2*d2;
-      const w1 = w*0.0015 + d*w*0.012, w2 = w*0.0015 + d2*w*0.012;
-      ctx.beginPath(); ctx.moveTo(vx-w1,y1); ctx.lineTo(vx+w1,y1); ctx.lineTo(vx+w2,y2); ctx.lineTo(vx-w2,y2); ctx.closePath(); ctx.fill();
-    }
-
-    // street lamps
-    if (p.lamps && !p.tunnel){
-      const M = 6;
-      for (let i=0;i<M;i++){
-        const d = ((i + t*0.55) % M) / M; const z = d*d;
-        const y = hy + (h-hy)*z;
-        const off = half(y)*1.12 + 4;
-        const ph2 = h*0.05 + z*h*0.75;
-        [-1,1].forEach(s=>{
-          const x = vx + s*off;
-          ctx.strokeStyle='rgba(20,22,26,.95)'; ctx.lineWidth = 1 + z*4;
-          ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y-ph2); ctx.lineTo(x - s*(4+z*30), y-ph2); ctx.stroke();
-          const lx = x - s*(4+z*30), ly = y-ph2, r = 3 + z*40;
-          const lg = ctx.createRadialGradient(lx,ly,0,lx,ly,r);
-          lg.addColorStop(0,'rgba(255,200,120,.95)'); lg.addColorStop(.25,'rgba(255,170,70,.35)'); lg.addColorStop(1,'rgba(255,170,70,0)');
-          ctx.fillStyle=lg; ctx.fillRect(lx-r,ly-r,r*2,r*2);
-          if (opts.flare){ const fw = r*3.2, fl = ctx.createLinearGradient(lx-fw,0,lx+fw,0);
-            fl.addColorStop(0,'rgba(255,190,110,0)'); fl.addColorStop(.5,`rgba(255,210,150,${0.12+z*0.3})`); fl.addColorStop(1,'rgba(255,190,110,0)');
-            ctx.fillStyle = fl; ctx.fillRect(lx-fw, ly-0.5-z, fw*2, 1+z*2); }
-        });
-      }
-    }
-
-    // speed streaks radiating from the vanishing point
-    if (opts.streaks){
-      const SR = rng(99); ctx.lineWidth = 1;
-      for (let k=0;k<34;k++){
-        const a = SR()*Math.PI*2, base = SR();
-        if (Math.sin(a) < -0.15) continue;
-        const q = ((base + t*0.35) % 1); const r1 = q*q*w*0.9, r2 = r1 + 20 + q*w*0.25;
-        ctx.strokeStyle = `rgba(255,255,255,${0.02 + q*0.07})`;
-        ctx.beginPath(); ctx.moveTo(vx+Math.cos(a)*r1, hy+Math.sin(a)*r1*0.6); ctx.lineTo(vx+Math.cos(a)*r2, hy+Math.sin(a)*r2*0.6); ctx.stroke();
-      }
-    }
-
-    // oncoming car in the other lane, with an anamorphic headlight flare
-    if (opts.oncoming != null && opts.oncoming < 1){
-      const d = opts.oncoming, z = d*d;
-      const y = hy + (h-hy)*z; const x = vx - half(y)*0.48; const sp = 2 + z*w*0.05; const r = 4 + z*w*0.09;
-      [-1,1].forEach(s=>{ const lx = x + s*sp, lg = ctx.createRadialGradient(lx,y,0,lx,y,r);
-        lg.addColorStop(0,'rgba(255,255,255,1)'); lg.addColorStop(.18,'rgba(220,235,255,.6)'); lg.addColorStop(1,'rgba(200,220,255,0)');
-        ctx.fillStyle = lg; ctx.fillRect(lx-r,y-r,r*2,r*2); });
-      const fw = r*9, fg = ctx.createLinearGradient(x-fw,0,x+fw,0);
-      fg.addColorStop(0,'rgba(120,170,255,0)'); fg.addColorStop(.5,`rgba(170,205,255,${0.25+z*0.45})`); fg.addColorStop(1,'rgba(120,170,255,0)');
-      ctx.fillStyle = fg; ctx.fillRect(x-fw, y-1-z*2, fw*2, 2+z*4);
-      const wash = ctx.createRadialGradient(x,y,0,x,y,w*0.6); wash.addColorStop(0,`rgba(200,220,255,${z*0.18})`); wash.addColorStop(1,'rgba(200,220,255,0)');
-      ctx.fillStyle = wash; ctx.fillRect(0,0,w,h);
-    }
-
-    // car ahead
-    if (p.car && opts.car !== false){
-      const cz = 0.2 + (opts.carZ||0);
-      const cy = hy + (h-hy)*cz*cz*2.2;
-      const cw = w*0.055 + cz*w*0.08, ch = cw*0.55;
-      const cx = vx + w*(opts.carX||0.035);
-      ctx.fillStyle='#0b0c0e'; ctx.beginPath();
-      ctx.moveTo(cx-cw/2, cy); ctx.lineTo(cx+cw/2, cy); ctx.lineTo(cx+cw/2, cy-ch*0.55); ctx.lineTo(cx+cw*0.32, cy-ch); ctx.lineTo(cx-cw*0.32, cy-ch); ctx.lineTo(cx-cw/2, cy-ch*0.55); ctx.closePath(); ctx.fill();
-      [-1,1].forEach(s=>{ const tx = cx + s*cw*0.38, ty = cy - ch*0.42, r = cw*0.28;
-        const tg = ctx.createRadialGradient(tx,ty,0,tx,ty,r); tg.addColorStop(0,'rgba(255,60,48,1)'); tg.addColorStop(.3,'rgba(255,40,30,.45)'); tg.addColorStop(1,'rgba(255,40,30,0)');
-        ctx.fillStyle=tg; ctx.fillRect(tx-r,ty-r,r*2,r*2); ctx.fillStyle='#ff5a4a'; ctx.fillRect(tx-cw*0.07,ty-cw*0.025,cw*0.14,cw*0.05); });
-      if (p.wet){ ctx.fillStyle='rgba(255,60,48,.18)'; ctx.fillRect(cx-cw*0.45, cy, cw*0.9, (h-cy)*0.5); }
-    }
-
-    // rain
-    if (p.rain){
-      ctx.strokeStyle='rgba(210,225,240,.35)'; ctx.lineWidth=1;
-      const RR = rng((opts.seed||1)*7);
-      ctx.beginPath();
-      for (let i=0;i<140;i++){ const x = RR()*w, y = ((RR()*h) + t*h*0.9) % h, l = 8+RR()*16; ctx.moveTo(x,y); ctx.lineTo(x-2,y+l); }
-      ctx.stroke();
-      ctx.fillStyle='rgba(220,230,240,.12)';
-      for (let i=0;i<40;i++){ ctx.beginPath(); ctx.arc(RR()*w,RR()*h,1+RR()*3,0,7); ctx.fill(); }
-    }
-
-    // impact flash
-    if (opts.flash){ const fg = ctx.createRadialGradient(vx,h*0.55,0,vx,h*0.55,w*0.7); fg.addColorStop(0,'rgba(255,59,48,.35)'); fg.addColorStop(1,'rgba(255,59,48,0)'); ctx.fillStyle=fg; ctx.fillRect(0,0,w,h); }
-
-    // chromatic lens edge for the hero
-    if (opts.flare){ const cg = ctx.createRadialGradient(vx,h*0.5,Math.min(w,h)*0.45,vx,h*0.5,Math.max(w,h)*0.75);
-      cg.addColorStop(0,'rgba(0,0,0,0)'); cg.addColorStop(.8,'rgba(40,60,120,.10)'); cg.addColorStop(1,'rgba(120,40,40,.14)');
-      ctx.fillStyle = cg; ctx.fillRect(0,0,w,h); }
-
-    // lens vignette
-    const vg = ctx.createRadialGradient(vx,h*0.5,Math.min(w,h)*0.3,vx,h*0.5,Math.max(w,h)*0.8);
-    vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.55)');
-    ctx.fillStyle=vg; ctx.fillRect(0,0,w,h);
+/* shared HUD drawer: the app's recording screen, used on the 3D phone and the demo phone */
+function drawHUD(ctx, W, H, t, st){
+  if(!W || !H) return;
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0a1020'); g.addColorStop(.46,'#1a2338'); g.addColorStop(.47,'#151a22'); g.addColorStop(1,'#0b0e13');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  const hz = H*.47, cx = W/2;
+  ctx.fillStyle = 'rgba(255,184,0,.08)'; ctx.fillRect(0,hz-H*.06,W,H*.06);
+  for(let i=0;i<15;i++){ const x = ((i*W/13) + (t*6)%(W/13)) - W/13; const h = H*(.025+.04*((i*7)%5)/5); ctx.fillStyle='#0e1422'; ctx.fillRect(x,hz-h,W/15,h); }
+  ctx.fillStyle = '#1b2029';
+  ctx.beginPath(); ctx.moveTo(cx-W*.04,hz); ctx.lineTo(cx+W*.04,hz); ctx.lineTo(W*1.1,H); ctx.lineTo(-W*.1,H); ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=W*.008;
+  ctx.beginPath(); ctx.moveTo(cx-W*.035,hz); ctx.lineTo(W*.02,H); ctx.moveTo(cx+W*.035,hz); ctx.lineTo(W*.98,H); ctx.stroke();
+  ctx.fillStyle = '#ffb800';
+  const sp = st.speed/40;
+  for(let i=0;i<8;i++){
+    const p = ((i/8) + t*sp*.25) % 1, p2 = Math.min(1,p+.045);
+    const y = hz + (H-hz)*p*p, y2 = hz + (H-hz)*p2*p2;
+    const w1 = W*.004 + W*.03*p*p, w2 = W*.004 + W*.03*p2*p2;
+    ctx.beginPath(); ctx.moveTo(cx-w1/2,y); ctx.lineTo(cx+w1/2,y); ctx.lineTo(cx+w2/2,y2); ctx.lineTo(cx-w2/2,y2); ctx.fill();
   }
+  const cy = hz + (H-hz)*.18 + Math.sin(t*.7)*3;
+  ctx.fillStyle='#222833'; ctx.fillRect(cx-W*.09,cy-H*.03,W*.18,H*.05);
+  ctx.fillStyle='#ff3b30'; ctx.shadowColor='#ff3b30'; ctx.shadowBlur=12;
+  ctx.fillRect(cx-W*.085,cy-H*.015,W*.04,H*.012); ctx.fillRect(cx+W*.045,cy-H*.015,W*.04,H*.012); ctx.shadowBlur=0;
+  const pad = W*.07, fs = W*.052, top = H*.085;
+  ctx.font = `700 ${fs}px "JetBrains Mono", monospace`; ctx.textBaseline='top'; ctx.textAlign='left';
+  ctx.fillStyle = (Math.floor(t*1.6)%2) ? '#ff3b30' : 'rgba(255,59,48,.35)';
+  ctx.beginPath(); ctx.arc(pad+fs*.35, top+fs*.5, fs*.3, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText('REC', pad+fs*.9, top);
+  const sec = Math.floor(st.rec), tc = [Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,'0')).join(':');
+  ctx.textAlign='right'; ctx.fillText(tc, W-pad, top); ctx.textAlign='left';
+  ctx.fillStyle='rgba(7,9,13,.62)'; roundRect(ctx, pad, H*.70, W*.44, H*.13, W*.04); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font = `800 ${W*.13}px "Unbounded", sans-serif`; ctx.fillText(String(Math.round(st.speed)).padStart(2,'0'), pad+W*.04, H*.712);
+  ctx.fillStyle='#ffb800'; ctx.font = `700 ${W*.04}px "JetBrains Mono", monospace`; ctx.fillText('KM/H', pad+W*.04, H*.795);
+  ctx.fillStyle='rgba(7,9,13,.62)'; roundRect(ctx, pad, H*.85, W-pad*2, H*.06, W*.03); ctx.fill();
+  ctx.fillStyle='#d6dde7'; ctx.font = `600 ${W*.036}px "JetBrains Mono", monospace`;
+  ctx.fillText('21.1702°N 72.8311°E · NH48', pad+W*.035, H*.868);
+  if(st.locked){ ctx.strokeStyle='#ff3b30'; ctx.lineWidth=W*.025; ctx.strokeRect(0,0,W,H); }
+  if(st.flash>0){ ctx.fillStyle=`rgba(255,255,255,${st.flash})`; ctx.fillRect(0,0,W,H); }
+}
 
-  /* ---------- HERO ---------- */
-  const hero = document.getElementById('heroCanvas');
-  const kmhEl = document.getElementById('kmh'), recEl = document.getElementById('recTime'), clockEl = document.getElementById('clock');
-  const start = performance.now();
-  let heroT = 0, last = performance.now(), heroVisible = true;
-  const pad = n => String(n).padStart(2,'0');
-  function tickText(now){
-    const s = Math.floor((now-start)/1000) + 14*60 + 32;
-    recEl.textContent = `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;
-    const d = new Date();
-    clockEl.textContent = `${pad(d.getDate())} ${d.toLocaleString('en-GB',{month:'short'}).toUpperCase()} ${d.getFullYear()} · ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-  }
-  function heroFrame(now){
-    const dt = Math.min((now-last)/1000, .05); last = now;
-    const speed = 52 + Math.sin(now/2600)*9 + Math.sin(now/900)*2;
-    heroT += dt * speed / 22;
-    if (heroVisible){ drawScene(hero,'night',heroT,{seed:5, carX:0.04 + Math.sin(now/4000)*0.01, carZ: Math.sin(now/3100)*0.02, streaks:true, flare:true, oncoming:(heroT*0.09) % 1.7}); }
-    kmhEl.textContent = Math.round(speed);
-    tickText(now);
-    if (!reduce) requestAnimationFrame(heroFrame);
-  }
-  if (reduce){ drawScene(hero,'night',3.3,{seed:5, flare:true, oncoming:.55}); tickText(performance.now()); setInterval(()=>tickText(performance.now()),1000); }
-  else requestAnimationFrame(heroFrame);
-  if ('IntersectionObserver' in window){ new IntersectionObserver(e=>{ heroVisible = e[0].isIntersecting; }).observe(hero); }
+/* ---------- 3D hero ---------- */
+const hero = $('.hero'), cv = $('#scene');
+let heroVisible = true;
+const st3 = {speed:52, rec:872, locked:false, flash:0};
+function init3D(){
+  if(!window.THREE){ hero.classList.add('nogl'); return; }
+  let renderer;
+  try{ renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true}); }catch(e){ hero.classList.add('nogl'); return; }
+  renderer.setPixelRatio(DPR);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07090d);
+  scene.fog = new THREE.Fog(0x07090d, 18, 95);
+  const cam = new THREE.PerspectiveCamera(42, 1, .1, 200);
 
-  /* ---------- Static scenes in drive log ---------- */
-  const clipCanvases = [...document.querySelectorAll('.clip canvas')];
-  function drawClips(){ clipCanvases.forEach(c => drawScene(c, c.dataset.scene, (+c.dataset.seed % 9) * 0.37, {seed:+c.dataset.seed, flash: !!c.dataset.flash})); }
+  scene.add(new THREE.HemisphereLight(0x8fa6ff, 0x0b0e13, .6));
+  const key = new THREE.DirectionalLight(0xffffff, .95); key.position.set(-4,6,8); scene.add(key);
+  const rim = new THREE.PointLight(0xffb800, 2.2, 14); rim.position.set(5,1.5,-1.5); scene.add(rim);
 
-  /* ---------- Modes grid ---------- */
-  const MODES = [
-    {key:'dawn', name:'First light', time:'06:02', kmh:44, where:'NH48'},
-    {key:'day', name:'City rush', time:'09:15', kmh:23, where:'Ring Road'},
-    {key:'ghat', name:'Ghat roads', time:'11:40', kmh:36, where:'Saputara'},
-    {key:'dusk', name:'Golden hour', time:'18:26', kmh:58, where:'Dumas Road'},
-    {key:'monsoon', name:'Monsoon', time:'20:10', kmh:31, where:'Adajan'},
-    {key:'tunnel', name:'Underpass', time:'22:48', kmh:49, where:'Udhna'},
-  ];
-  const grid = document.getElementById('modeGrid');
-  grid.innerHTML = MODES.map((m,i)=>`
-    <button class="mode" type="button" aria-pressed="false" aria-label="${m.name}: show overlay">
-      <div class="frame"><canvas data-i="${i}"></canvas>
-        <div class="overlay" aria-hidden="true"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-          <div class="t"><span class="rec"><i></i>REC</span><span>${m.time}:${pad((i*17)%60)}</span></div>
-          <div class="b"><span>${m.where.toUpperCase()}<br>21.1${i}°N 72.8${i}°E</span><span class="kmh">${m.kmh}<small style="font:500 10px var(--mono)"> KM/H</small></span></div>
-        </div>
-      </div>
-      <div class="meta"><h3>${m.name}</h3><span>${m.time}</span></div>
-    </button>`).join('');
-  const modeCanvases = [...grid.querySelectorAll('canvas')];
-  function drawModes(){ modeCanvases.forEach(c => { const m = MODES[+c.dataset.i]; drawScene(c, m.key, 2.2 + +c.dataset.i*.9, {seed: 40 + +c.dataset.i, horizon:.48}); }); }
-  grid.addEventListener('click', e => { const b = e.target.closest('.mode'); if(!b) return; const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(16, 220), new THREE.MeshStandardMaterial({color:0x12161d, roughness:.92}));
+  road.rotation.x = -Math.PI/2; road.position.set(0,-2.4,-90); scene.add(road);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({color:0x07090d, roughness:1}));
+  ground.rotation.x = -Math.PI/2; ground.position.set(0,-2.42,-100); scene.add(ground);
+  const dashMat = new THREE.MeshBasicMaterial({color:0xffb800});
+  const dashGeo = new THREE.BoxGeometry(.22,.02,2.4);
+  const dashes = [];
+  for(let i=0;i<30;i++){ const d = new THREE.Mesh(dashGeo, dashMat); d.position.set(0,-2.38,8-i*7); scene.add(d); dashes.push(d); }
+  const edgeMat = new THREE.MeshBasicMaterial({color:0x9aa6b8});
+  [-7.6,7.6].forEach(x=>{ const e = new THREE.Mesh(new THREE.BoxGeometry(.14,.02,220), edgeMat); e.position.set(x,-2.38,-90); scene.add(e); });
+  const glowTex = (()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'); const gr=x.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.3,'rgba(255,255,255,.45)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=gr; x.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+  const poles = [], poleMat = new THREE.MeshStandardMaterial({color:0x2a313d, roughness:.6});
+  for(let i=0;i<12;i++){
+    const side = i%2 ? 1 : -1, grp = new THREE.Group();
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,7,8), poleMat); p.position.y=3.5; grp.add(p);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.6,.08,.08), poleMat); arm.position.set(-side*.8,7,0); grp.add(arm);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:0xffc94d, depthWrite:false, blending:THREE.AdditiveBlending})); sp.scale.set(3.2,3.2,1); sp.position.set(-side*1.5,6.8,0); grp.add(sp);
+    grp.position.set(side*9.2,-2.4,10-i*16); scene.add(grp); poles.push(grp);
+  }
+  const tails = new THREE.Group();
+  const carBody = new THREE.Mesh(new THREE.BoxGeometry(2.1,1,3.8), new THREE.MeshStandardMaterial({color:0x1b212b, roughness:.5, metalness:.4}));
+  carBody.position.set(0,-.1,-1.9); tails.add(carBody);
+  [-.7,.7].forEach(x=>{ const s = new THREE.Sprite(new THREE.SpriteMaterial({color:0xff3b30, map:glowTex, depthWrite:false, blending:THREE.AdditiveBlending})); s.scale.set(1.4,1.4,1); s.position.set(x,0,.05); tails.add(s); });
+  tails.position.set(-3.6,-1.5,-30); scene.add(tails);
 
-  /* ---------- Horizontal pinned scroll ---------- */
-  const log = document.querySelector('.drivelog'), sticky = log.querySelector('.sticky'), track = document.getElementById('track'), prog = document.getElementById('prog');
-  let dist = 0;
-  function setupPin(){
-    const wide = !reduce && innerHeight >= 480;
-    log.classList.toggle('pinned', wide);
-    if (wide){
-      track.style.transform = '';
-      dist = Math.max(0, track.scrollWidth - sticky.clientWidth + 0);
-      log.style.height = (sticky.offsetHeight + dist) + 'px';
-      onScroll();
-    } else { log.style.height = ''; track.style.transform = ''; }
-  }
-  function onScroll(){
-    if (!log.classList.contains('pinned')) return;
-    const r = log.getBoundingClientRect();
-    const p = Math.min(Math.max(-r.top, 0), dist);
-    track.style.transform = `translate3d(${-p}px,0,0)`;
-    prog.style.width = (dist ? p/dist*100 : 0) + '%';
-  }
-  addEventListener('scroll', onScroll, {passive:true});
+  // phone
+  const phone = new THREE.Group();
+  const w=2.1, h=4.3, r=.36, depth=.26;
+  const shape = new THREE.Shape();
+  shape.moveTo(-w/2+r,-h/2); shape.lineTo(w/2-r,-h/2); shape.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);
+  shape.lineTo(w/2,h/2-r); shape.quadraticCurveTo(w/2,h/2,w/2-r,h/2); shape.lineTo(-w/2+r,h/2);
+  shape.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r); shape.lineTo(-w/2,-h/2+r); shape.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);
+  const bodyGeo = new THREE.ExtrudeGeometry(shape,{depth, bevelEnabled:true, bevelThickness:.05, bevelSize:.05, bevelSegments:4, curveSegments:12});
+  bodyGeo.translate(0,0,-depth/2);
+  phone.add(new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({color:0x2a3240, metalness:.85, roughness:.28})));
+  const sc = document.createElement('canvas'); sc.width = 540; sc.height = 1110;
+  const sctx = sc.getContext('2d');
+  const stex = new THREE.CanvasTexture(sc); stex.encoding = THREE.sRGBEncoding; stex.anisotropy = 4;
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(w-.12, h-.12), new THREE.MeshBasicMaterial({map:stex}));
+  screen.position.z = depth/2 + .056; phone.add(screen);
+  const isl = new THREE.Mesh(new THREE.PlaneGeometry(.62,.16), new THREE.MeshBasicMaterial({color:0x000000}));
+  isl.position.set(0,h/2-.3,depth/2+.058); phone.add(isl);
+  const bump = new THREE.Mesh(new THREE.BoxGeometry(.95,.95,.08), new THREE.MeshStandardMaterial({color:0x1d232d, metalness:.7, roughness:.3}));
+  bump.position.set(-.45,h/2-.65,-depth/2-.07); phone.add(bump);
+  const lensMat = new THREE.MeshStandardMaterial({color:0x05070a, metalness:.9, roughness:.1});
+  [[-.68,h/2-.42],[-.22,h/2-.88],[-.68,h/2-.88]].forEach(([x,y])=>{ const l = new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.12,24), lensMat); l.rotation.x = Math.PI/2; l.position.set(x,y,-depth/2-.12); phone.add(l); });
+  const mountMat = new THREE.MeshStandardMaterial({color:0x0f1318, roughness:.7});
+  const clamp = new THREE.Mesh(new THREE.BoxGeometry(2.5,.28,.5), mountMat); clamp.position.set(0,-h/2-.05,-.05); phone.add(clamp);
+  const clampT = clamp.clone(); clampT.position.y = h/2+.05; phone.add(clampT);
+  const armM = new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,1.6,12), mountMat); armM.rotation.x = Math.PI/2; armM.position.set(0,0,-.95); phone.add(armM);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(.55,.65,.18,24), mountMat); cup.rotation.x = Math.PI/2; cup.position.set(0,0,-1.8); phone.add(cup);
+  scene.add(phone);
 
-  /* ---------- Impact demo ---------- */
-  const gc = document.getElementById('gChart');
-  const gNow = document.getElementById('gNow'), gPeakEl = document.getElementById('gPeak'), lockedEl = document.getElementById('locked');
-  const statusEl = document.getElementById('status'), statusText = document.getElementById('statusText');
-  const sos = document.getElementById('sos'), sosText = document.getElementById('sosText');
-  const btn = document.getElementById('impactBtn');
-  const SAMPLES = 160; const data = new Array(SAMPLES).fill(1);
-  let spike = 0, peak = 1, locks = 0, lockUntil = 0;
-  const css = getComputedStyle(document.documentElement);
-  const C = k => css.getPropertyValue(k).trim();
-  function drawG(){
-    const w = gc.clientWidth, h = gc.clientHeight; if(!w) return;
-    const dpr = Math.min(devicePixelRatio||1,2);
-    if (gc.width !== Math.round(w*dpr)){ gc.width = Math.round(w*dpr); gc.height = Math.round(h*dpr); }
-    const ctx = gc.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
-    const L = 40, Rm = 12, T = 16, B = 22; const max = 3;
-    const y = v => T + (h-T-B) * (1 - v/max);
-    ctx.font = `11px ${C('--mono')}`; ctx.textBaseline='middle';
-    [0,1,2,3].forEach(v => { ctx.strokeStyle = C('--line'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, y(v)); ctx.lineTo(w-Rm, y(v)); ctx.stroke(); ctx.fillStyle = C('--mute'); ctx.fillText(v+' g', 6, y(v)); });
-    ctx.setLineDash([5,5]); ctx.strokeStyle = C('--amber'); ctx.beginPath(); ctx.moveTo(L,y(2)); ctx.lineTo(w-Rm,y(2)); ctx.stroke(); ctx.setLineDash([]);
-    const xs = i => L + (w-L-Rm) * i/(SAMPLES-1);
-    const hot = performance.now() < lockUntil;
-    ctx.beginPath(); data.forEach((v,i)=> i? ctx.lineTo(xs(i),y(v)) : ctx.moveTo(xs(i),y(v)));
-    ctx.lineTo(xs(SAMPLES-1), y(0)); ctx.lineTo(xs(0), y(0)); ctx.closePath();
-    const ag = ctx.createLinearGradient(0,T,0,h-B); ag.addColorStop(0, hot ? 'rgba(255,59,48,.28)' : 'rgba(61,214,140,.2)'); ag.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle = ag; ctx.fill();
-    ctx.beginPath(); data.forEach((v,i)=> i? ctx.lineTo(xs(i),y(v)) : ctx.moveTo(xs(i),y(v)));
-    ctx.strokeStyle = hot ? C('--rec') : C('--ok'); ctx.lineWidth = 2; ctx.stroke();
-    const lv = data[SAMPLES-1]; ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(xs(SAMPLES-1), y(Math.min(lv,max)), 4, 0, 7); ctx.fill();
-  }
-  let gLast = 0;
-  function gStep(now){
-    if (now - gLast > 50){
-      gLast = now;
-      let v = 1 + (Math.random()-.5)*0.12 + Math.sin(now/700)*0.04;
-      if (spike > 0){ v += spike; spike *= 0.72; if (spike < 0.02) spike = 0; }
-      data.push(v); data.shift();
-      peak = Math.max(peak, v);
-      gNow.textContent = v.toFixed(2);
-      gPeakEl.textContent = peak.toFixed(2);
-      if (performance.now() > lockUntil && statusEl.classList.contains('alert')){ statusEl.classList.remove('alert'); statusText.textContent = 'Recording'; }
-      drawG();
-    }
-    if (!reduce) requestAnimationFrame(gStep);
-  }
-  btn.addEventListener('click', () => {
-    const g = 2.3 + Math.random()*0.6;
-    spike = g - 0.4;
-    setTimeout(() => {
-      locks++; lockedEl.textContent = locks;
-      statusEl.classList.add('alert'); statusText.textContent = `Impact ${g.toFixed(1)} g · clip locked`;
-      lockUntil = performance.now() + 4500;
-      const d = new Date();
-      sosText.textContent = `Sent from Focus: a possible crash was detected at ${pad(d.getHours())}:${pad(d.getMinutes())} near 21.1702° N, 72.8311° E (maps.google.com/?q=21.1702,72.8311). Please check on me.`;
-      sos.hidden = false;
-    }, 120);
+  let tx=0, ty=0, rx=0, ry=-.32, drag=false, lx=0, ly=0, spinV=0, shake=0;
+  cv.addEventListener('pointerdown', e=>{ drag=true; lx=e.clientX; ly=e.clientY; });
+  addEventListener('pointermove', e=>{
+    if(drag){ spinV += (e.clientX-lx)*.004; ty = Math.max(-.5, Math.min(.5, ty + (e.clientY-ly)*.003)); lx=e.clientX; ly=e.clientY; }
+    else if(e.pointerType === 'mouse'){ tx = (e.clientX/innerWidth - .5)*.5; }
   });
-  if (reduce){ drawG(); setInterval(()=>gStep(performance.now()), 200); } else requestAnimationFrame(gStep);
+  addEventListener('pointerup', ()=>{ drag=false; });
+  addEventListener('pointercancel', ()=>{ drag=false; });
+  window.focusImpact = ()=>{ shake = 1; st3.locked = true; st3.flash = .8; setTimeout(()=>{ st3.locked=false; }, 4000); };
 
-  /* ---------- Fit footer motto to width ---------- */
-  const fb = document.getElementById('footerBig');
-  function fitEl(el, max){ el.style.fontSize = '100px'; const avail = el.parentElement.clientWidth - parseFloat(getComputedStyle(el.parentElement).paddingLeft) - parseFloat(getComputedStyle(el.parentElement).paddingRight); const need = Math.max(...[...el.children].map(s => s.getBoundingClientRect().width)); el.style.fontSize = Math.min(100*avail/need*0.98, max) + 'px'; }
-  const mt = document.getElementById('motto');
-  function fitFooter(){ fitEl(fb, 300); fitEl(mt, 230); }
-
-  /* ---------- Open legal docs from links ---------- */
-  function openFromHash(){ const el = location.hash && document.getElementById(location.hash.slice(1)); if (el && el.tagName === 'DETAILS'){ el.open = true; el.scrollIntoView(); } }
-  addEventListener('hashchange', openFromHash);
-  document.querySelectorAll('a[href="#privacy-policy"],a[href="#terms"]').forEach(a => a.addEventListener('click', () => { const d = document.getElementById(a.getAttribute('href').slice(1)); if (d) d.open = true; }));
-  openFromHash();
-
-  /* ---------- Headlight follows pointer ---------- */
-  const heroSec = document.querySelector('.hero'), hl = document.getElementById('headlight');
-  heroSec.addEventListener('pointermove', e => { const r = heroSec.getBoundingClientRect(); hl.style.setProperty('--hx', (e.clientX-r.left)+'px'); hl.style.setProperty('--hy', (e.clientY-r.top)+'px'); });
-
-  /* ---------- Tilt + sheen on footage frames ---------- */
-  if (!reduce && matchMedia('(hover: hover)').matches){
-    document.addEventListener('pointermove', e => {
-      const f = e.target.closest && e.target.closest('.clip .frame, .mode .frame'); if (!f) return;
-      const r = f.getBoundingClientRect(), x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height;
-      f.style.setProperty('--ry', ((x-.5)*8).toFixed(2)+'deg'); f.style.setProperty('--rx', ((.5-y)*8).toFixed(2)+'deg');
-      f.style.setProperty('--mx', (x*100)+'%'); f.style.setProperty('--my', (y*100)+'%');
-    });
-    document.addEventListener('pointerout', e => { const f = e.target.closest && e.target.closest('.clip .frame, .mode .frame'); if (f && !f.contains(e.relatedTarget)){ f.style.setProperty('--rx','0deg'); f.style.setProperty('--ry','0deg'); } });
+  let base = {x:2.6, y:.1};
+  function layout(){
+    const W = cv.clientWidth, H = cv.clientHeight; if(!W || !H) return;
+    renderer.setSize(W,H,false); cam.aspect = W/H; cam.updateProjectionMatrix();
+    const narrow = W < 860;
+    base = narrow ? {x:0, y:1.5} : {x:2.6, y:.1};
+    phone.scale.setScalar(narrow ? .8 : 1);
+    cam.position.set(0, .6, narrow ? 12 : 10);
   }
+  new ResizeObserver(layout).observe(cv); layout();
+  phone.position.set(base.x, base.y, 0);
+  new IntersectionObserver(es=>{ heroVisible = es[0].isIntersecting; }).observe(hero);
 
-  /* ---------- Motto drifts apart as you scroll ---------- */
-  const mSec = document.querySelector('.manifesto'), mW = mt.querySelector('.w'), mE = mt.querySelector('.e');
-  function drift(){ if (reduce) return; const r = mSec.getBoundingClientRect(); const p = Math.max(-1, Math.min(1, (r.top + r.height/2 - innerHeight/2) / innerHeight));
-    const amt = Math.min(60, innerWidth*0.04); mW.style.transform = `translateX(${(p*amt).toFixed(1)}px)`; mE.style.transform = `translateX(${(-p*amt).toFixed(1)}px)`; }
-  addEventListener('scroll', drift, {passive:true});
-
-  /* ---------- Impact: shake + red wash ---------- */
-  const impactSec = document.getElementById('impact'), consoleEl = document.querySelector('.console');
-  btn.addEventListener('click', () => { setTimeout(() => { if (!reduce){ consoleEl.classList.remove('shake'); void consoleEl.offsetWidth; consoleEl.classList.add('shake'); } impactSec.classList.add('hit'); setTimeout(()=>impactSec.classList.remove('hit'), 4500); }, 120); });
-
-  /* ---------- Scroll reveal ---------- */
-  const revealEls = document.querySelectorAll('h2, .pillar, .kit-item, .ptile, .stat, .price-card, .clip, .qa, .doc, .vision-head p, .drivelog-head p, .mode');
-  revealEls.forEach((el,i)=>{ el.classList.add('reveal'); el.style.transitionDelay = ((i%5)*70)+'ms'; });
-  const eyebrowEls = document.querySelectorAll('.eyebrow');
-  const lineEls = document.querySelectorAll('.vision, .drivelog, .faq, .kit, .privacy');
-  const footerBigEl = document.getElementById('footerBig');
-  if (!reduce && 'IntersectionObserver' in window){
-    const revealIO = new IntersectionObserver(entries=>{
-      entries.forEach(e=>{ if (e.isIntersecting){ e.target.classList.add('in'); revealIO.unobserve(e.target); } });
-    }, {threshold:.12, rootMargin:'0px 0px -6% 0px'});
-    revealEls.forEach(el=>revealIO.observe(el));
-    eyebrowEls.forEach(el=>revealIO.observe(el));
-    const lineIO = new IntersectionObserver(entries=>{
-      entries.forEach(e=>{ if (e.isIntersecting){ e.target.classList.add('line-in'); lineIO.unobserve(e.target); } });
-    }, {threshold:.05});
-    lineEls.forEach(el=>lineIO.observe(el));
-    if (footerBigEl){
-      const footIO = new IntersectionObserver(entries=>{
-        entries.forEach(e=>{ if (e.isIntersecting){ e.target.classList.add('in'); footIO.unobserve(e.target); } });
-      }, {threshold:.3});
-      footIO.observe(footerBigEl);
-    }
-  } else {
-    revealEls.forEach(el=>el.classList.add('in'));
-    eyebrowEls.forEach(el=>el.classList.add('in'));
-    lineEls.forEach(el=>el.classList.add('line-in'));
-    if (footerBigEl) footerBigEl.classList.add('in');
+  let last = performance.now(), T = 0;
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt = Math.min(.05,(now-last)/1000); last = now;
+    if(!heroVisible) return;
+    T += dt;
+    const scrollP = Math.min(1, scrollY / Math.max(1, innerHeight));
+    st3.speed = 52 + Math.sin(T*.4)*8 + scrollP*24;
+    st3.rec += dt; st3.flash = Math.max(0, st3.flash - dt*1.6);
+    const v = RM ? 0 : st3.speed*.12;
+    dashes.forEach(d=>{ d.position.z += v*dt*6; if(d.position.z > 10) d.position.z -= 30*7; });
+    poles.forEach(p=>{ p.position.z += v*dt*6; if(p.position.z > 12) p.position.z -= 12*16; });
+    tails.position.z = -30 + Math.sin(T*.3)*5;
+    spinV *= .93; ry += spinV;
+    if(!drag){ ry += ((-0.32 + tx) - ry)*.03; ty *= .95; }
+    rx += (ty - rx)*.1;
+    phone.rotation.y = ry + (RM ? 0 : Math.sin(T*.6)*.04);
+    phone.rotation.x = .04 + rx + (RM ? 0 : Math.sin(T*1.3)*.012);
+    phone.rotation.z = RM ? 0 : Math.sin(T*.9)*.01;
+    let jx = 0, jy = 0;
+    if(shake > 0){ shake = Math.max(0, shake - dt*1.8); jx = (Math.random()-.5)*.25*shake; jy = (Math.random()-.5)*.25*shake; }
+    phone.position.x += (base.x - phone.position.x)*.15; phone.position.y += (base.y - phone.position.y)*.15;
+    phone.position.x += jx; phone.position.y += jy;
+    cam.position.y = .6 + scrollP*1.6; cam.lookAt(0, -.2 + scrollP*.8, -10);
+    rim.intensity = 2.2 + Math.sin(T*2)*.4;
+    drawHUD(sctx, sc.width, sc.height, T, st3); stex.needsUpdate = true;
+    renderer.render(scene, cam);
   }
-  if (!reduce){ const heroCta = document.querySelector('.hero-ctas .btn-amber'); if (heroCta) heroCta.classList.add('pulse'); }
+  requestAnimationFrame(frame);
+}
+try{ init3D(); }catch(e){ hero.classList.add('nogl'); }
 
-  /* ---------- Footer letters split for rise-in ---------- */
-  if (footerBigEl){
-    const fSpan = footerBigEl.querySelector('span');
-    if (fSpan){
-      const iEl = fSpan.querySelector('i');
-      const firstNode = fSpan.childNodes[0];
-      const raw = (firstNode && firstNode.nodeType === 3) ? firstNode.textContent : fSpan.textContent;
-      const frag = document.createDocumentFragment();
-      [...raw].forEach((ch,i)=>{
-        if (ch === ' '){ frag.appendChild(document.createTextNode('\u00A0')); }
-        else { const s = document.createElement('span'); s.className = 'fl'; s.textContent = ch; s.style.transitionDelay = (i*20)+'ms'; frag.appendChild(s); }
-      });
-      fSpan.textContent = '';
-      fSpan.appendChild(frag);
-      if (iEl){ iEl.classList.add('fl'); iEl.style.transitionDelay = (raw.length*20)+'ms'; fSpan.appendChild(iEl); }
-    }
+/* ---------- nav, progress ---------- */
+const nav = $('#nav'), prog = $('#prog');
+function onScroll(){ nav.classList.toggle('solid', scrollY > 40); const m = document.documentElement.scrollHeight - innerHeight; prog.style.width = (m > 0 ? scrollY/m*100 : 0) + '%'; }
+addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+/* ---------- reveal + counters ---------- */
+const fmtIN = n => n.toLocaleString('en-IN');
+const rio = new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting) return; e.target.classList.add('in'); rio.unobserve(e.target);
+  e.target.querySelectorAll('[data-count]').forEach(el=>{
+    const to = +el.dataset.count; if(RM){ el.textContent = fmtIN(to); return; }
+    const t0 = performance.now();
+    (function step(n){ const p = Math.min(1,(n-t0)/1600), k = 1-Math.pow(1-p,3); el.textContent = fmtIN(Math.round(to*k)); if(p < 1) requestAnimationFrame(step); })(t0);
+  });
+}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>rio.observe(el));
+
+/* ---------- tilt cards ---------- */
+document.querySelectorAll('.card').forEach(c=>{
+  c.addEventListener('pointermove', e=>{ if(RM || e.pointerType !== 'mouse') return; const b = c.getBoundingClientRect(), x = (e.clientX-b.left)/b.width, y = (e.clientY-b.top)/b.height; c.style.transform = `rotateX(${(.5-y)*8}deg) rotateY(${(x-.5)*10}deg)`; c.style.setProperty('--mx', x*100+'%'); c.style.setProperty('--my', y*100+'%'); });
+  c.addEventListener('pointerleave', ()=>{ c.style.transform = ''; });
+});
+
+/* ---------- crash demo ---------- */
+const hud = $('#hud'), hctx = hud.getContext('2d'), dphone = $('#dphone');
+const stD = {speed:46, rec:2051, locked:false, flash:0};
+const gcan = $('#gcan'), gctx = gcan.getContext('2d');
+const gdata = new Array(160).fill(1);
+let gpeak = 1, locks = 0, impactT = -1, demoT = 0, demoVisible = false;
+function sizeCanvases(){
+  hud.width = Math.round(hud.clientWidth*DPR); hud.height = Math.round(hud.clientHeight*DPR);
+  gcan.width = Math.round(gcan.clientWidth*DPR); gcan.height = Math.round(gcan.clientHeight*DPR);
+}
+const csz = new ResizeObserver(sizeCanvases); csz.observe(dphone); csz.observe(gcan); sizeCanvases();
+new IntersectionObserver(es=>{ demoVisible = es[0].isIntersecting; }).observe($('#crash'));
+function drawGraph(){
+  const W = gcan.width, H = gcan.height; if(!W || !H) return;
+  const max = 3.2, y = v => H - (v/max)*H*.9 - 4;
+  gctx.clearRect(0,0,W,H);
+  gctx.strokeStyle = 'rgba(255,59,48,.6)'; gctx.setLineDash([6*DPR,6*DPR]); gctx.lineWidth = 1.5*DPR;
+  gctx.beginPath(); gctx.moveTo(0,y(2)); gctx.lineTo(W,y(2)); gctx.stroke(); gctx.setLineDash([]);
+  gctx.fillStyle = 'rgba(255,59,48,.85)'; gctx.font = `600 ${11*DPR}px "JetBrains Mono", monospace`; gctx.textBaseline = 'bottom'; gctx.fillText('LOCK 2.0 g', 6*DPR, y(2)-4*DPR);
+  gctx.strokeStyle = '#ffb800'; gctx.lineWidth = 2*DPR; gctx.lineJoin = 'round';
+  gctx.beginPath(); gdata.forEach((v,i)=>{ const x = i/(gdata.length-1)*W; i ? gctx.lineTo(x,y(v)) : gctx.moveTo(x,y(v)); }); gctx.stroke();
+}
+let dl = performance.now();
+function demoFrame(n){
+  requestAnimationFrame(demoFrame);
+  const dt = Math.min(.05,(n-dl)/1000); dl = n;
+  if(!demoVisible) return;
+  demoT += dt; stD.rec += dt; stD.flash = Math.max(0, stD.flash - dt*1.5);
+  let g = 1 + (Math.random()-.5)*.08 + Math.sin(demoT*3)*.03;
+  if(impactT >= 0){ const k = demoT - impactT; if(k < .6) g = 1 + 2.1*Math.exp(-Math.pow((k-.12)/.07,2)) + (Math.random()-.5)*.3*Math.max(0,1-k*2); stD.speed = Math.max(0, stD.speed - dt*60); }
+  else stD.speed = 46 + Math.sin(demoT*.5)*5;
+  gdata.push(g); gdata.shift(); gpeak = Math.max(gpeak, g);
+  $('#gnow').textContent = g.toFixed(2); $('#gpk').textContent = gpeak.toFixed(2);
+  drawGraph(); drawHUD(hctx, hud.width, hud.height, demoT, stD);
+}
+requestAnimationFrame(demoFrame);
+const hitBtn = $('#hit'), resetBtn = $('#reset'), sos = $('#sos'), flag = $('#lockflag'), gst = $('#gst');
+hitBtn.addEventListener('click', ()=>{
+  if(impactT >= 0) return;
+  impactT = demoT; dphone.classList.remove('shake'); void dphone.offsetWidth; dphone.classList.add('shake');
+  stD.flash = .9; if(navigator.vibrate) navigator.vibrate([60,40,120]);
+  setTimeout(()=>{ stD.locked = true; flag.classList.add('on'); locks++; $('#glk').textContent = locks; gst.textContent = 'IMPACT · CLIP LOCKED'; gst.classList.add('hit'); }, 280);
+  setTimeout(()=>{ sos.classList.add('on'); }, 1200);
+  hitBtn.disabled = true; resetBtn.hidden = false;
+  if(window.focusImpact) window.focusImpact();
+});
+resetBtn.addEventListener('click', ()=>{
+  impactT = -1; stD.locked = false; flag.classList.remove('on'); sos.classList.remove('on');
+  gst.textContent = 'RECORDING'; gst.classList.remove('hit'); gpeak = 1; hitBtn.disabled = false; resetBtn.hidden = true;
+});
+sos.querySelector('.send').addEventListener('click', ()=>{ sos.classList.remove('on'); gst.textContent = 'DEMO · NOTHING SENT'; });
+sos.querySelector('.cancel').addEventListener('click', ()=>{ sos.classList.remove('on'); });
+
+/* ---------- plate reader ---------- */
+const car = $('#car'), ptxt = $('#ptxt'), pconf = $('#pconf'), pcv = $('#pcv');
+function runPlate(){
+  car.classList.remove('go'); void car.offsetWidth; car.classList.add('go');
+  ptxt.textContent = ''; pconf.style.width = '0'; pcv.textContent = 'confidence: --';
+  const txt = 'GJ 05 AB 1234'; let i = 0;
+  setTimeout(()=>{ const iv = setInterval(()=>{ ptxt.textContent = txt.slice(0, ++i); if(i >= txt.length){ clearInterval(iv); pconf.style.width = '94%'; pcv.textContent = 'confidence: 94% · sample'; } }, 70); }, 1300);
+}
+const plateIO = new IntersectionObserver(es=>{ if(!es[0].isIntersecting) return; plateIO.disconnect(); runPlate(); setInterval(runPlate, 7000); },{threshold:.4});
+plateIO.observe(car);
+
+/* ---------- loop ring ---------- */
+const loop = $('#loop'), lctx = loop.getContext('2d');
+let segs = 24, head = 0, lockedSet = new Set(), lt = 0, loopGB = 8, loopVisible = false;
+function sizeLoop(){ loop.width = Math.round(loop.clientWidth*DPR); loop.height = Math.round(loop.clientHeight*DPR); drawLoop(); }
+function drawLoop(){
+  const W = loop.width; if(!W) return;
+  const c = W/2, R = W*.4, th = W*.075, gap = .035;
+  lctx.clearRect(0,0,W,W);
+  for(let i=0;i<segs;i++){
+    const a0 = -Math.PI/2 + i/segs*Math.PI*2 + gap/2, a1 = a0 + Math.PI*2/segs - gap;
+    const age = (head - i + segs) % segs;
+    lctx.strokeStyle = lockedSet.has(i) ? '#ff3b30' : age === 0 ? '#ffb800' : `rgba(110,125,150,${1 - age/segs*.8})`;
+    lctx.lineWidth = th; lctx.beginPath(); lctx.arc(c,c,R,a0,a1); lctx.stroke();
   }
-
-  /* ---------- Stat counters ---------- */
-  function animateCount(el){
-    const raw = el.textContent.trim();
-    const num = parseInt(raw.replace(/[^0-9]/g,''), 10);
-    if (!num){ return; }
-    if (reduce){ return; }
-    const dur = 1400, start = performance.now();
-    function step(t){
-      const p = Math.min(1, (t-start)/dur);
-      const eased = 1 - Math.pow(1-p, 3);
-      el.textContent = Math.round(num*eased).toLocaleString('en-IN');
-      if (p < 1) requestAnimationFrame(step); else el.textContent = raw;
-    }
-    requestAnimationFrame(step);
-  }
-  if ('IntersectionObserver' in window){
-    const countIO = new IntersectionObserver(entries=>{
-      entries.forEach(e=>{ if (e.isIntersecting){ animateCount(e.target.querySelector('b') || e.target); countIO.unobserve(e.target); } });
-    }, {threshold:.5});
-    document.querySelectorAll('.stat').forEach(el=>countIO.observe(el));
-  }
-
-  /* ---------- Top scroll progress bar ---------- */
-  const scrollBar = document.createElement('div'); scrollBar.id = 'scrollBar'; document.body.appendChild(scrollBar);
-  function updateScrollBar(){ const h = document.documentElement; const p = h.scrollTop/(h.scrollHeight-h.clientHeight)*100; scrollBar.style.width = (isFinite(p) ? p : 0)+'%'; }
-  addEventListener('scroll', updateScrollBar, {passive:true});
-  updateScrollBar();
-
-  /* ---------- Nav blur on scroll ---------- */
-  const navEl = document.querySelector('header.nav');
-  function updateNav(){ if (navEl) navEl.classList.toggle('scrolled', scrollY > 10); }
-  addEventListener('scroll', updateNav, {passive:true});
-  updateNav();
-
-  /* ---------- Resize ---------- */
-  let rt;
-  function redrawAll(){ fitFooter(); drift(); drawClips(); drawModes(); drawG(); setupPin(); if (reduce) drawScene(hero,'night',3.3,{seed:5, flare:true, oncoming:.55}); }
-  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(redrawAll, 120); });
-  redrawAll();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ fitFooter(); setupPin(); });
-})();
+  const ah = -Math.PI/2 + (head + lt)/segs*Math.PI*2;
+  lctx.fillStyle = '#ffb800'; lctx.shadowColor = '#ffb800'; lctx.shadowBlur = 20;
+  lctx.beginPath(); lctx.arc(c + Math.cos(ah)*R, c + Math.sin(ah)*R, th*.32, 0, 7); lctx.fill(); lctx.shadowBlur = 0;
+  lctx.textAlign = 'center'; lctx.textBaseline = 'alphabetic'; lctx.fillStyle = '#eef1f5';
+  lctx.font = `800 ${W*.11}px "Unbounded", sans-serif`; lctx.fillText(loopGB + ' GB', c, c + W*.02);
+  lctx.fillStyle = '#8b96a6'; lctx.font = `600 ${W*.035}px "JetBrains Mono", monospace`;
+  lctx.fillText(lockedSet.size ? `${lockedSet.size} LOCKED · KEPT` : 'STORAGE LIMIT', c, c + W*.09);
+}
+new ResizeObserver(sizeLoop).observe(loop); sizeLoop();
+new IntersectionObserver(es=>{ loopVisible = es[0].isIntersecting; }).observe(loop);
+function nextFree(from){ let nx = (from+1)%segs, guard = 0; while(lockedSet.has(nx) && guard++ < segs) nx = (nx+1)%segs; return nx; }
+let ll = performance.now();
+function loopFrame(n){
+  requestAnimationFrame(loopFrame);
+  const dt = Math.min(.05,(n-ll)/1000); ll = n;
+  if(!loopVisible) return;
+  lt += dt * (RM ? 0 : .9);
+  if(lt >= 1){ lt = 0; head = nextFree(head); }
+  drawLoop();
+}
+requestAnimationFrame(loopFrame);
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click', ()=>{
+  document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed', String(x === b)));
+  loopGB = +b.dataset.gb; segs = {4:16, 8:24, 16:32, 32:40}[loopGB]; head = 0; lt = 0; lockedSet = new Set(); drawLoop();
+}));
+$('#lockone').addEventListener('click', ()=>{ if(lockedSet.size < segs-2){ lockedSet.add(head); head = nextFree(head); lt = 0; drawLoop(); } });
+}
 </script>
-
 </body>
 </html>
